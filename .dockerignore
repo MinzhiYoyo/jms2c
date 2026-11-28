@@ -1,0 +1,15 @@
+.git
+.gitignore
+.tmp
+data
+Release
+artifacts
+jms2c
+jms2c.exe
+*.tar
+*.tar.gz
+*.zip
+*.md
+!README.md
+!packaging/THIRD-PARTY-NOTICES.md
+!packaging/third-party/**

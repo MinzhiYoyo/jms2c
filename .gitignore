@@ -1,0 +1,23 @@
+# 二进制与构建产物
+jms2c
+jms2c.exe
+Release/
+artifacts/
+.tmp/
+
+# 运行数据与密钥
+data/
+*.key
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+!.env.example
+*.eml
+
+# 编辑器与系统文件
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

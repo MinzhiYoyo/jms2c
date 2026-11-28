@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.sh text eol=lf
+*.zip binary
+*.mmdb binary
+*.png binary
+*.jpg binary
+*.svg text eol=lf

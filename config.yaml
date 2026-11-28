@@ -1,0 +1,50 @@
+# jms2c 配置样例。
+# 生产环境要求：
+# - server.public_url 使用 https://
+# - server.cookie_secure: true、server.dev_insecure_cookies: false
+# - 只在反向代理后监听内网地址，并填写 server.trusted_proxies
+# - jobs[].source.allow_private_networks 保持 false
+# 订阅链接和流量链接只从本文件读取，不读取环境变量。
+
+admin:
+  # 唯一管理员邮箱；首次 serve 时据此创建管理员并输出一次随机密码。
+  email: "admin@example.test"
+
+server:
+  listen: "127.0.0.1:8080"
+  public_url: "http://127.0.0.1:8080"
+  timezone: "Asia/Shanghai"
+  cookie_secure: false
+  dev_insecure_cookies: true
+
+data:
+  dir: "data"
+
+security:
+  session_idle_minutes: 720
+  argon2:
+    memory_kib: 65536
+    iterations: 3
+    parallelism: 2
+  # security.rate_limit 省略时使用 内置默认值。
+
+jobs:
+  - name: "clash"
+    slug: "clash"
+    filename: "clash.yaml"
+    content_type: "text/yaml; charset=utf-8"
+    cron: "0 */6 * * *"
+    timeout: "2m"
+    source:
+      type: "justmysocks"
+      # 替换为真实 JustMySocks 订阅和流量接口。
+      service_url: "https://example.invalid/members/getsub.php?service=xxx&id=xxx"
+      traffic_url: "https://example.invalid/members/getbwcounter.php?service=xxx&id=xxx"
+      allow_private_networks: false
+    renderer:
+      type: "mihomo"
+      mixed_port: 7890
+      rules_entry_url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/config/ACL4SSR_Online_Full_AdblockPlus.ini"
+      rules_cache_ttl: "24h"
+      rules_mode: "inline"
+      group_mode: "simple"
