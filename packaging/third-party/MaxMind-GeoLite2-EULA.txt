@@ -1,0 +1,10 @@
+MaxMind GeoLite2 Country
+
+GeoLite2 databases are optional and are not distributed with jms2c.
+Deployers who download GeoLite2 data must comply with the MaxMind GeoLite2
+End User License Agreement:
+
+https://www.maxmind.com/en/geolite/eula
+
+Do not bundle GeoLite2 data into a jms2c release or image unless the
+distribution terms have been reviewed separately.
