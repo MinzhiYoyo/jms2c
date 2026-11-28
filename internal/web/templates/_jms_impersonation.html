@@ -1,0 +1,24 @@
+{{define "jms_impersonation_banner"}}
+{{if .Impersonation}}
+<div class="jms-imp-banner" role="status" aria-label="只读冒充提示">
+	<span class="jms-imp-banner__text">
+		只读查看：<strong>{{.Impersonation.TargetName}}</strong>（{{.Impersonation.TargetEmail}}）
+		· 管理员 {{.Impersonation.AdminName}}
+		· 剩余 {{.Impersonation.RemainingMinutes}} 分钟
+	</span>
+	<form class="jms-imp-banner__stop" method="post" action="/impersonation/stop">
+		<input type="hidden" name="_csrf" value="{{.Impersonation.CSRF}}">
+		<button class="ui-btn ui-btn--secondary ui-btn--sm" type="submit">结束查看</button>
+	</form>
+</div>
+{{end}}
+{{end}}
+
+{{define "jms_readonly_note"}}
+{{if .Impersonation}}
+<div class="ui-alert ui-alert--warning" role="status">
+	<strong class="ui-alert__title">冒充查看模式</strong>
+	当前为只读查看，不能修改账号、密码、链接或通知设置。
+</div>
+{{end}}
+{{end}}

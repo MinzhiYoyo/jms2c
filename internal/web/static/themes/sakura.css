@@ -1,0 +1,82 @@
+/* Sakura: high-contrast cream, vivid pink, deep plum. */
+[data-theme="sakura"] {
+  --ui-bg: #fff7f0;
+  --ui-surface: #ffffff;
+  --ui-surface-2: #ffe9e2;
+  --ui-overlay: rgba(43, 27, 34, .42);
+  --ui-text: #2b1b22;
+  --ui-text-muted: #6f4f5c;
+  --ui-text-inverse: #ffffff;
+  --ui-border: #f0d4c9;
+  --ui-border-strong: #d9b3a6;
+  --ui-primary: #d6336c;
+  --ui-primary-fg: #ffffff;
+  --ui-primary-hover: #b82458;
+  --ui-accent: #7b2d4e;
+  --ui-accent-fg: #ffffff;
+  --ui-success: #1f7a4d;
+  --ui-success-fg: #ffffff;
+  --ui-warning: #9a5a00;
+  --ui-warning-fg: #ffffff;
+  --ui-danger: #b42318;
+  --ui-danger-fg: #ffffff;
+  --ui-info: #2b6f8a;
+  --ui-info-fg: #ffffff;
+  --ui-ring: #d6336c;
+
+  --ui-radius-sm: 8px;
+  --ui-radius: 14px;
+  --ui-radius-lg: 20px;
+  --ui-btn-radius: 14px;
+  --ui-input-radius: 12px;
+  --ui-card-radius: 20px;
+
+  --ui-shadow-sm: 0 1px 2px rgba(76, 42, 54, .07);
+  --ui-shadow: 0 10px 28px rgba(76, 42, 54, .12);
+  --ui-shadow-lg: 0 24px 56px rgba(76, 42, 54, .18);
+  --ui-card-shadow: var(--ui-shadow-sm);
+  --ui-modal-shadow: var(--ui-shadow-lg);
+  --ui-glow: 0 0 0 transparent;
+
+  --ui-ambient-image: radial-gradient(320px 220px at 12% 0%, rgba(255, 111, 156, .28), transparent 70%), radial-gradient(280px 200px at 88% 100%, rgba(224, 68, 111, .18), transparent 70%);
+  --ui-ambient-size: auto;
+  --ui-ambient-opacity: .9;
+  --ui-ambient-blend: normal;
+}
+
+[data-theme="sakura"][data-mode="dark"] {
+  color-scheme: dark;
+
+  --ui-bg: #1a0f16;
+  --ui-surface: #24141f;
+  --ui-surface-2: #2f1a28;
+  --ui-overlay: rgba(0, 0, 0, .66);
+  --ui-text: #fbeef2;
+  --ui-text-muted: #c9a9b5;
+  --ui-text-inverse: #1a0f16;
+  --ui-border: #4a2a3a;
+  --ui-border-strong: #6a3a52;
+  --ui-primary: #ff6f9c;
+  --ui-primary-fg: #1a0f16;
+  --ui-primary-hover: #ff8fb2;
+  --ui-accent: #f2b8c6;
+  --ui-accent-fg: #1a0f16;
+  --ui-success: #5ee29a;
+  --ui-success-fg: #062a16;
+  --ui-warning: #ffc857;
+  --ui-warning-fg: #2a1a00;
+  --ui-danger: #ff6b6b;
+  --ui-danger-fg: #1a0000;
+  --ui-info: #7dd3fc;
+  --ui-info-fg: #062a30;
+  --ui-ring: #ff6f9c;
+
+  --ui-shadow-sm: 0 1px 2px rgba(0, 0, 0, .45);
+  --ui-shadow: 0 10px 28px rgba(0, 0, 0, .50);
+  --ui-shadow-lg: 0 24px 56px rgba(0, 0, 0, .62);
+  --ui-card-shadow: var(--ui-shadow-sm);
+  --ui-modal-shadow: var(--ui-shadow-lg);
+
+  --ui-ambient-image: radial-gradient(320px 220px at 12% 0%, rgba(255, 111, 156, .20), transparent 70%), radial-gradient(280px 200px at 88% 100%, rgba(123, 45, 78, .30), transparent 70%);
+  --ui-ambient-opacity: .85;
+}

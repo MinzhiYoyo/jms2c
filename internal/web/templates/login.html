@@ -1,0 +1,80 @@
+{{template "layout" .}}
+{{define "content"}}
+<div class="app-auth">
+	<div class="app-auth__brand">
+		<a class="app-brand app-brand--lg" href="/" aria-label="jms2c 首页">
+			<span class="app-brand__mark" aria-hidden="true">
+				<svg class="app-icon" viewBox="0 0 24 24"><use href="#i-mark"></use></svg>
+			</span>
+			<span class="app-brand__text">
+				<span class="app-brand__name">jms2c</span>
+				<span class="app-brand__tag">订阅配置分发</span>
+			</span>
+		</a>
+		<p class="app-eyebrow">SELF-HOSTED SUBSCRIPTION DELIVERY</p>
+		<h1 class="app-auth__title">你的订阅配置，<br>只交付给对的人。</h1>
+		<p class="app-auth__lead">jms2c 定时生成 Clash 配置，为每位用户签发独立直链，并记录每一次下载与操作。</p>
+		<ul class="app-auth__points">
+			<li>
+				<span class="app-auth__tick" aria-hidden="true"><svg class="app-icon" viewBox="0 0 24 24"><use href="#i-check"></use></svg></span>
+				<span><strong>按计划生成</strong>配置变化时自动更新产物，并通过邮件通知。</span>
+			</li>
+			<li>
+				<span class="app-auth__tick" aria-hidden="true"><svg class="app-icon" viewBox="0 0 24 24"><use href="#i-check"></use></svg></span>
+				<span><strong>独立直链</strong>每位用户只持有自己的链接，重置后旧链接立即失效。</span>
+			</li>
+			<li>
+				<span class="app-auth__tick" aria-hidden="true"><svg class="app-icon" viewBox="0 0 24 24"><use href="#i-check"></use></svg></span>
+				<span><strong>全程可追溯</strong>下载、登录与账号变更都写入审计记录。</span>
+			</li>
+		</ul>
+		<p class="app-auth__meta">自托管 · 无外部字体与 CDN</p>
+	</div>
+	<div class="app-auth__panel">
+		<a class="app-brand app-auth__compact-brand" href="/" aria-label="jms2c 首页">
+			<span class="app-brand__mark" aria-hidden="true">
+				<svg class="app-icon" viewBox="0 0 24 24"><use href="#i-mark"></use></svg>
+			</span>
+			<span class="app-brand__text">
+				<span class="app-brand__name">jms2c</span>
+				<span class="app-brand__tag">订阅配置分发</span>
+			</span>
+		</a>
+		<section class="ui-card app-auth__card" aria-labelledby="login-title">
+			<div class="app-auth__card-head">
+				<h2 id="login-title">登录</h2>
+				<p class="ui-muted">使用管理员或已激活用户的邮箱登录。</p>
+			</div>
+			{{if .Error}}<div class="ui-alert ui-alert--danger" role="alert"><strong class="ui-alert__title">登录失败</strong>{{.Error}}</div>{{end}}
+			{{if .Message}}<div class="ui-alert ui-alert--success" role="status">{{.Message}}</div>{{end}}
+			<form class="app-auth__form" method="post" action="/login">
+				<input type="hidden" name="_csrf" value="{{.CSRF}}">
+				<input type="hidden" name="next" value="{{.Next}}">
+				<label class="ui-field">
+					<span class="ui-label">邮箱</span>
+					<input class="ui-input" type="email" id="email" name="email" autocomplete="email" required>
+				</label>
+				<label class="ui-field">
+					<span class="ui-label">密码</span>
+					<input class="ui-input" type="password" id="password" name="password" autocomplete="current-password" required>
+				</label>
+				<div class="app-auth__row">
+					<label class="ui-check"><input type="checkbox" name="remember"> 记住我</label>
+					<a class="app-auth__forgot" href="/forgot">忘记密码？</a>
+				</div>
+				<button class="ui-btn ui-btn--primary ui-btn--block" type="submit">登录</button>
+			</form>
+			{{if .OIDCProviders}}
+			<div class="jms-auth__divider" role="separator"><span>或</span></div>
+			<div class="jms-stack">
+				{{range .OIDCProviders}}
+				<a class="ui-btn ui-btn--secondary ui-btn--block" href="{{.URL}}">使用 {{.Name}} 登录</a>
+				{{end}}
+			</div>
+			{{end}}
+			<p class="app-auth__invite ui-muted">没有账号？jms2c 不开放自助注册，邀请邮件由管理员发送。</p>
+		</section>
+		<p class="app-auth__foot ui-muted">jms2c · 自托管订阅配置分发</p>
+	</div>
+</div>
+{{end}}

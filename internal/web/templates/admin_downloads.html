@@ -1,0 +1,174 @@
+{{template "layout" .}}
+{{define "content"}}
+<header class="app-page-head">
+	<div>
+		<p class="app-eyebrow">管理 · 下载审计</p>
+		<h1 class="app-page-title">下载审计</h1>
+		<p class="app-page-desc">按用户、产物、状态、日期、IP 与设备查询下载请求；展开可查看请求上下文与原始字段。</p>
+	</div>
+	<div class="app-actions">
+		<a class="ui-btn ui-btn--secondary" href="/admin">返回用户列表</a>
+		<a class="ui-btn ui-btn--secondary" href="/admin/system#audit">账号审计</a>
+	</div>
+</header>
+
+<div class="app-stats" aria-label="下载审计摘要">
+	<article class="app-stat">
+		<span class="app-stat__label">记录总数</span>
+		<strong class="app-stat__value ui-numeric">{{.Total}}</strong>
+		<span class="app-stat__meta">当前筛选结果</span>
+	</article>
+	<article class="app-stat">
+		<span class="app-stat__label">今日下载</span>
+		<strong class="app-stat__value ui-numeric">{{.TodayDownloads}}</strong>
+		<span class="app-stat__meta">按配置时区统计</span>
+	</article>
+	<article class="app-stat">
+		<span class="app-stat__label">近 7 天下载</span>
+		<strong class="app-stat__value ui-numeric">{{.WeekDownloads}}</strong>
+		<span class="app-stat__meta">含今日共 7 天</span>
+	</article>
+	<article class="app-stat app-stat--alert">
+		<span class="app-stat__label">异常请求</span>
+		<strong class="app-stat__value ui-numeric">{{.ErrorsTotal}}</strong>
+		<span class="app-stat__meta">状态码 ≥ 400 的全部记录</span>
+	</article>
+</div>
+
+{{if not .ShowRawIP}}
+<div class="ui-alert ui-alert--warning" role="status">
+	<strong class="ui-alert__title">原始 IP 未开启</strong>
+	当前只记录并显示 IP 哈希。需要在配置中设置 <code>security.store_raw_ip: true</code> 才会保存原始 IP；开启后仅管理员可见。
+</div>
+{{end}}
+
+<section class="ui-card app-toolbar-card" aria-labelledby="download-filters-title">
+	<h2 class="app-toolbar-card__title" id="download-filters-title">筛选</h2>
+	<form class="app-filters" method="get" action="/admin/downloads">
+		<label class="ui-field">
+			<span class="ui-label">用户</span>
+			<select class="ui-select" id="user_id" name="user_id">
+				<option value="">全部用户</option>
+				{{range .Users}}<option value="{{.ID}}" {{if eq (printf "%d" .ID) ($.Query.Get "user_id")}}selected{{end}}>{{.Email}}</option>{{end}}
+			</select>
+		</label>
+		<label class="ui-field">
+			<span class="ui-label">产物</span>
+			<input class="ui-input" type="text" id="slug" name="slug" value="{{.Query.Get "slug"}}" placeholder="clash">
+		</label>
+		<label class="ui-field">
+			<span class="ui-label">状态</span>
+			<select class="ui-select" id="status" name="status">
+				<option value="">全部状态</option>
+				<option value="200" {{if eq (.Query.Get "status") "200"}}selected{{end}}>200 成功</option>
+				<option value="304" {{if eq (.Query.Get "status") "304"}}selected{{end}}>304 未修改</option>
+				<option value="404" {{if eq (.Query.Get "status") "404"}}selected{{end}}>404 未找到</option>
+				<option value="429" {{if eq (.Query.Get "status") "429"}}selected{{end}}>429 限速</option>
+			</select>
+		</label>
+		<label class="ui-field">
+			<span class="ui-label">从</span>
+			<input class="ui-input" type="date" id="from" name="from" value="{{.Query.Get "from"}}">
+		</label>
+		<label class="ui-field">
+			<span class="ui-label">到</span>
+			<input class="ui-input" type="date" id="to" name="to" value="{{.Query.Get "to"}}">
+		</label>
+		<label class="ui-field">
+			<span class="ui-label">IP</span>
+			<input class="ui-input" type="text" id="ip" name="ip" value="{{.Query.Get "ip"}}" placeholder="原始 IP 或 IP 哈希">
+		</label>
+		<label class="ui-field">
+			<span class="ui-label">设备</span>
+			<select class="ui-select" id="device" name="device">
+				<option value="">全部设备</option>
+				<option value="desktop" {{if eq (.Query.Get "device") "desktop"}}selected{{end}}>桌面</option>
+				<option value="mobile" {{if eq (.Query.Get "device") "mobile"}}selected{{end}}>手机</option>
+				<option value="tablet" {{if eq (.Query.Get "device") "tablet"}}selected{{end}}>平板</option>
+				<option value="bot" {{if eq (.Query.Get "device") "bot"}}selected{{end}}>机器人</option>
+				<option value="unknown" {{if eq (.Query.Get "device") "unknown"}}selected{{end}}>未知</option>
+			</select>
+		</label>
+		<label class="ui-field">
+			<span class="ui-label">客户端</span>
+			<input class="ui-input" type="text" id="client" name="client" value="{{.Query.Get "client"}}" placeholder="Clash / Android / Chrome">
+		</label>
+		<label class="ui-field">
+			<span class="ui-label">原因</span>
+			<input class="ui-input" type="text" id="reason" name="reason" value="{{.Query.Get "reason"}}" placeholder="ok / link_expired">
+		</label>
+		<label class="ui-check">
+			<input type="checkbox" name="errors" value="1" {{if .Query.Get "errors"}}checked{{end}}> 仅异常（状态码 ≥ 400）
+		</label>
+		<div class="app-filters__actions">
+			<button class="ui-btn ui-btn--primary" type="submit">筛选</button>
+			<a class="ui-btn ui-btn--ghost" href="/admin/downloads">重置</a>
+		</div>
+	</form>
+</section>
+
+<section class="app-panel" aria-labelledby="download-list-title">
+	<div class="app-panel__head">
+		<div>
+			<h2 class="app-panel__title" id="download-list-title">下载记录</h2>
+			<p class="app-panel__desc">共 {{.Total}} 条记录；展开每行查看 IP、UA、来源与请求上下文。</p>
+		</div>
+	</div>
+	{{if .Events}}
+	<p class="app-table-hint">表格可左右滚动</p>
+	<div class="ui-table-wrap app-table-wrap" role="region" aria-label="下载审计" tabindex="0">
+		<table class="ui-table app-table--detail">
+			<thead>
+				<tr><th scope="col">时间</th><th scope="col">用户</th><th scope="col">产物 / 版本</th><th scope="col">状态 / 原因</th><th scope="col">IP</th><th scope="col">设备</th><th scope="col" class="app-num">字节</th><th scope="col" class="app-num">耗时</th><th scope="col">展开</th></tr>
+			</thead>
+			<tbody>
+			{{range .Events}}
+				<tr>
+					<td class="app-date">{{formatTime .CreatedAt}}</td>
+					<td>{{if .UserID}}<a class="app-table-link" href="/admin/users/{{deref .UserID}}">{{with index $.UserEmails (deref .UserID)}}{{.}}{{else}}#{{deref .UserID}}{{end}}</a>{{else}}<span class="app-muted">—</span>{{end}}</td>
+					<td><code class="app-code">{{if .ArtifactSlug}}{{.ArtifactSlug}}{{else}}—{{end}}</code>{{if .VersionID}} <span class="ui-muted">v{{deref .VersionID}}</span>{{end}}</td>
+					<td>{{$tone := statusTone .Status}}<span class="ui-badge{{if ne $tone "neutral"}} ui-badge--{{$tone}}{{end}}" title="{{.Status}}">{{.Status}}</span> <span class="ui-muted ui-small">{{reasonLabel .Reason}}</span></td>
+					<td><code class="app-code">{{if .IPRaw}}{{.IPRaw}}{{else}}{{shortHash .IPHash}}{{end}}</code></td>
+					<td>{{.DeviceSummary}}</td>
+					<td class="app-num">{{if .Bytes}}{{deref .Bytes}}{{else}}—{{end}}</td>
+					<td class="app-num">{{if .DurationMs}}{{deref .DurationMs}} ms{{else}}—{{end}}</td>
+					<td><a class="app-table-link" href="#event-{{.ID}}">查看 #{{.ID}}</a></td>
+				</tr>
+				<tr id="event-{{.ID}}">
+					<td colspan="9">
+						<details class="app-collapse">
+							<summary class="app-collapse__summary"><span class="app-collapse__title">查看 #{{.ID}} 详情</span></summary>
+							<div class="app-collapse__body">
+								<dl class="app-info-grid">
+									<div><dt>IP 哈希</dt><dd><code class="app-code">{{if .IPHash}}{{.IPHash}}{{else}}—{{end}}</code></dd></div>
+									<div><dt>原始 IP</dt><dd>{{if .IPRaw}}<code class="app-code">{{.IPRaw}}</code>{{else}}未记录（<code>security.store_raw_ip</code> 未开启）{{end}}</dd></div>
+									<div><dt>IP 来源</dt><dd>{{if .IPSource}}{{.IPSource}}{{else}}—{{end}}</dd></div>
+									<div><dt>方法 / 协议</dt><dd>{{if .Method}}{{.Method}}{{else}}—{{end}} / {{if .Protocol}}{{.Protocol}}{{else}}—{{end}}</dd></div>
+									<div><dt>请求 ID</dt><dd><code class="app-code">{{if .RequestID}}{{.RequestID}}{{else}}—{{end}}</code></dd></div>
+									<div><dt>Accept-Language</dt><dd>{{if .AcceptLanguage}}{{.AcceptLanguage}}{{else}}—{{end}}</dd></div>
+									<div><dt>Referer</dt><dd>{{if .Referer}}{{.Referer}}{{else}}—{{end}}</dd></div>
+									<div><dt>请求路径</dt><dd><code class="app-code">{{.RequestPath}}</code></dd></div>
+								</dl>
+								<h3 class="app-section__title">User-Agent</h3>
+								<pre class="app-pre">{{if .UserAgent}}{{.UserAgent}}{{else}}—{{end}}</pre>
+								{{if .ExtraJSON}}
+								<h3 class="app-section__title">ExtraJSON</h3>
+								<pre class="app-pre">{{.ExtraJSON}}</pre>
+								{{end}}
+							</div>
+						</details>
+					</td>
+				</tr>
+			{{end}}
+			</tbody>
+		</table>
+	</div>
+	{{else}}
+	<div class="app-empty">
+		<h3>暂无下载记录</h3>
+		<p>调整筛选条件或等待用户下载。</p>
+	</div>
+	{{end}}
+	{{template "pagination" .}}
+</section>
+{{end}}

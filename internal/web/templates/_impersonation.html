@@ -1,0 +1,15 @@
+{{define "impersonation_banner"}}
+{{if .Impersonation}}
+<div class="app-imp-banner" role="status" aria-label="只读冒充提示">
+	<span class="app-imp-banner__text">
+		只读查看：<strong>{{.Impersonation.TargetName}}</strong>（{{.Impersonation.TargetEmail}}）
+		· 管理员 {{.Impersonation.AdminName}}
+		· 剩余 {{.Impersonation.RemainingMinutes}} 分钟
+	</span>
+	<form class="app-imp-banner__stop" method="post" action="/impersonation/stop">
+		<input type="hidden" name="_csrf" value="{{.Impersonation.CSRF}}">
+		<button class="ui-btn ui-btn--secondary ui-btn--sm" type="submit">结束查看</button>
+	</form>
+</div>
+{{end}}
+{{end}}

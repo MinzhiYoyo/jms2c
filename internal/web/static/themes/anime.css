@@ -1,0 +1,88 @@
+/* Anime: Catppuccin Latte / Mocha, pastel pop, thick outlines. */
+[data-theme="anime"] {
+  --ui-bg: #eff1f5;
+  --ui-surface: #ffffff;
+  --ui-surface-2: #e6e9ef;
+  --ui-overlay: rgba(76, 79, 105, .45);
+  --ui-text: #4c4f69;
+  --ui-text-muted: #5c5f77;
+  --ui-text-inverse: #ffffff;
+  --ui-border: #bcc0cc;
+  --ui-border-strong: #9ca0b0;
+  --ui-primary: #8839ef;
+  --ui-primary-fg: #ffffff;
+  --ui-primary-hover: #7227d4;
+  --ui-accent: #ea76cb;
+  --ui-accent-fg: #1e1e2e;
+  --ui-success: #2f7d1f;
+  --ui-success-fg: #ffffff;
+  --ui-warning: #8a5a00;
+  --ui-warning-fg: #ffffff;
+  --ui-danger: #d20f39;
+  --ui-danger-fg: #ffffff;
+  --ui-info: #1e66f5;
+  --ui-info-fg: #ffffff;
+  --ui-ring: #8839ef;
+
+  --ui-radius-sm: 10px;
+  --ui-radius: 16px;
+  --ui-radius-lg: 22px;
+  --ui-border-width: 2px;
+  --ui-btn-radius: 999px;
+  --ui-input-radius: 12px;
+  --ui-card-radius: 22px;
+
+  --ui-shadow-sm: 3px 3px 0 var(--ui-border);
+  --ui-shadow: 5px 5px 0 var(--ui-border);
+  --ui-shadow-lg: 8px 8px 0 var(--ui-border);
+  --ui-btn-shadow: 3px 3px 0 var(--ui-border);
+  --ui-card-shadow: 4px 4px 0 var(--ui-border);
+  --ui-modal-shadow: 8px 8px 0 var(--ui-border);
+  --ui-glow: 0 0 0 transparent;
+
+  --ui-ambient-image: radial-gradient(rgba(76, 79, 105, .14) 1px, transparent 1px);
+  --ui-ambient-size: 8px 8px;
+  --ui-ambient-opacity: .45;
+  --ui-ambient-blend: normal;
+}
+
+[data-theme="anime"][data-mode="dark"] {
+  color-scheme: dark;
+
+  --ui-bg: #1e1e2e;
+  --ui-surface: #181825;
+  --ui-surface-2: #313244;
+  --ui-overlay: rgba(0, 0, 0, .68);
+  --ui-text: #cdd6f4;
+  --ui-text-muted: #a6adc8;
+  --ui-text-inverse: #1e1e2e;
+  --ui-border: #45475a;
+  --ui-border-strong: #585b70;
+  --ui-primary: #f5c2e7;
+  --ui-primary-fg: #1e1e2e;
+  --ui-primary-hover: #f9d6f0;
+  --ui-accent: #cba6f7;
+  --ui-accent-fg: #1e1e2e;
+  --ui-success: #a6e3a1;
+  --ui-success-fg: #1e1e2e;
+  --ui-warning: #f9e2af;
+  --ui-warning-fg: #1e1e2e;
+  --ui-danger: #f38ba8;
+  --ui-danger-fg: #1e1e2e;
+  --ui-info: #89dceb;
+  --ui-info-fg: #1e1e2e;
+  --ui-ring: #f5c2e7;
+
+  --ui-shadow-sm: 3px 3px 0 var(--ui-border);
+  --ui-shadow: 5px 5px 0 var(--ui-border);
+  --ui-shadow-lg: 8px 8px 0 var(--ui-border);
+  --ui-btn-shadow: 3px 3px 0 var(--ui-border);
+  --ui-card-shadow: 4px 4px 0 var(--ui-border);
+  --ui-modal-shadow: 8px 8px 0 var(--ui-border);
+  --ui-glow: 0 0 0 transparent;
+
+  --ui-ambient-image: radial-gradient(rgba(205, 214, 244, .12) 1px, transparent 1px);
+  --ui-ambient-size: 8px 8px;
+  --ui-ambient-opacity: .40;
+  --ui-ambient-blend: screen;
+}

@@ -1,0 +1,348 @@
+{{template "layout" .}}
+{{define "content"}}
+<header class="app-page-head">
+	<div>
+		<p class="app-eyebrow">管理 · 系统</p>
+		<h1 class="app-page-title">系统</h1>
+		<p class="app-page-desc">任务运行、邮件队列和账号审计；三个区块各自筛选与分页。</p>
+	</div>
+	<nav class="app-actions" aria-label="系统页区块">
+		<a class="ui-btn ui-btn--secondary" href="#runs">任务运行</a>
+		<a class="ui-btn ui-btn--secondary" href="#email">邮件队列</a>
+		<a class="ui-btn ui-btn--secondary" href="#audit">账号审计</a>
+	</nav>
+</header>
+
+<section class="app-section" id="runs" aria-labelledby="runs-title">
+	<div class="app-section__head">
+		<div>
+			<h2 class="app-section__title" id="runs-title">任务运行</h2>
+			<p class="app-section__desc">共 {{.RunTotal}} 条运行记录；点击 ID 在该区块下方展开运行详情。</p>
+		</div>
+		<a class="ui-btn ui-btn--ghost ui-btn--sm" href="/admin/system#runs">刷新</a>
+	</div>
+
+	<div class="ui-card app-toolbar-card" aria-labelledby="manual-run-title">
+		<div class="app-toolbar-card__head">
+			<div>
+				<h3 class="app-toolbar-card__title" id="manual-run-title">手动触发</h3>
+				<p class="app-toolbar-card__desc">立即运行指定任务；已有运行中实例时会跳过本次触发并回到运行列表。</p>
+			</div>
+		</div>
+		{{if .Jobs}}
+		<div class="app-actions">
+			{{range .Jobs}}
+			<form method="post" action="/admin/jobs/{{.}}/run">
+				<input type="hidden" name="_csrf" value="{{$.CSRF}}">
+				<button class="ui-btn ui-btn--primary ui-btn--sm" type="submit">运行 {{.}}</button>
+			</form>
+			{{end}}
+		</div>
+		{{else}}
+		<p class="ui-muted">暂无可用任务；请在配置中添加 jobs。</p>
+		{{end}}
+	</div>
+
+	<div class="ui-card app-toolbar-card" aria-labelledby="run-filters-title">
+		<h3 class="app-toolbar-card__title" id="run-filters-title">运行筛选</h3>
+		<form class="app-filters" method="get" action="/admin/system">
+			<label class="ui-field">
+				<span class="ui-label">任务</span>
+				<select class="ui-select" id="rjob" name="rjob">
+					<option value="">全部任务</option>
+					{{range .Jobs}}<option value="{{.}}" {{if eq . $.RunFilter.JobName}}selected{{end}}>{{.}}</option>{{end}}
+				</select>
+			</label>
+			<label class="ui-field">
+				<span class="ui-label">状态</span>
+				<select class="ui-select" id="rstatus" name="rstatus">
+					<option value="">全部状态</option>
+					<option value="queued" {{if eq .RunFilter.Status "queued"}}selected{{end}}>排队中</option>
+					<option value="running" {{if eq .RunFilter.Status "running"}}selected{{end}}>运行中</option>
+					<option value="success" {{if eq .RunFilter.Status "success"}}selected{{end}}>成功</option>
+					<option value="failed" {{if eq .RunFilter.Status "failed"}}selected{{end}}>失败</option>
+					<option value="skipped" {{if eq .RunFilter.Status "skipped"}}selected{{end}}>跳过</option>
+				</select>
+			</label>
+			<div class="app-filters__actions">
+				<button class="ui-btn ui-btn--primary" type="submit">筛选</button>
+				<a class="ui-btn ui-btn--ghost" href="/admin/system#runs">重置</a>
+			</div>
+		</form>
+	</div>
+
+	<section class="app-panel" aria-labelledby="run-list-title">
+		<div class="app-panel__head">
+			<div>
+				<h3 class="app-panel__title" id="run-list-title">运行记录</h3>
+				<p class="app-panel__desc">最近运行按时间倒序排列。</p>
+			</div>
+		</div>
+		{{if .Runs}}
+		<p class="app-table-hint">表格可左右滚动</p>
+		<div class="ui-table-wrap app-table-wrap" role="region" aria-label="运行列表" tabindex="0">
+			<table class="ui-table app-table--runs">
+				<thead>
+					<tr><th scope="col" class="app-num">ID</th><th scope="col">任务</th><th scope="col">触发</th><th scope="col">状态</th><th scope="col" class="app-num">耗时</th><th scope="col">时间</th><th scope="col">操作</th></tr>
+				</thead>
+				<tbody>
+				{{range .Runs}}
+					<tr>
+						<td class="app-num"><a class="app-table-link" href="/admin/system?run={{.ID}}#runs">{{.ID}}</a></td>
+						<td><code class="app-code">{{.JobName}}</code></td>
+						<td>{{.Trigger}}</td>
+						<td>{{$tone := statusTone .Status}}<span class="ui-badge{{if ne $tone "neutral"}} ui-badge--{{$tone}}{{end}}" title="{{.Status}}"><span class="ui-dot"></span>{{statusLabel .Status}}</span></td>
+						<td class="app-num">{{formatDuration .StartedAt .FinishedAt}}</td>
+						<td class="app-date">{{formatTime .CreatedAt}}</td>
+						<td>
+						{{if or (eq .Status "queued") (eq .Status "running")}}
+						<span class="app-muted">—</span>
+						{{else}}
+						<form method="post" action="/admin/jobs/{{.JobName}}/run">
+							<input type="hidden" name="_csrf" value="{{$.CSRF}}">
+							<button class="ui-btn ui-btn--secondary ui-btn--sm" type="submit">触发</button>
+						</form>
+						{{end}}
+						</td>
+					</tr>
+				{{end}}
+				</tbody>
+			</table>
+		</div>
+		{{else}}
+		<div class="app-empty">
+			<h3>暂无运行记录</h3>
+			<p>任务运行后会显示在这里。</p>
+		</div>
+		{{end}}
+		{{template "pagination" (dict "Pagination" .RunPagination)}}
+	</section>
+
+	{{if and .RunRequested (not .SelectedRun)}}
+	<div class="ui-alert ui-alert--warning" role="status">
+		<strong class="ui-alert__title">未找到运行</strong>
+		运行 #{{.RunRequested}} 不存在或已超出保留期。
+	</div>
+	{{end}}
+
+	{{with .SelectedRun}}
+	<section class="ui-card app-info-card app-section" id="run-detail" aria-labelledby="run-detail-title">
+		<div class="app-card-head">
+			<div>
+				<h3 class="app-panel__title" id="run-detail-title">运行 #{{.ID}}</h3>
+				<p class="app-card-desc">{{.JobName}} · {{formatTime .CreatedAt}}</p>
+			</div>
+			{{$tone := statusTone .Status}}<span class="ui-badge{{if ne $tone "neutral"}} ui-badge--{{$tone}}{{end}}" title="{{.Status}}"><span class="ui-dot"></span>{{statusLabel .Status}}</span>
+		</div>
+		<dl class="app-info-grid">
+			<div><dt>任务</dt><dd><code class="app-code">{{.JobName}}</code></dd></div>
+			<div><dt>触发</dt><dd>{{.Trigger}}</dd></div>
+			<div><dt>状态</dt><dd>{{$tone := statusTone .Status}}<span class="ui-badge{{if ne $tone "neutral"}} ui-badge--{{$tone}}{{end}}" title="{{.Status}}"><span class="ui-dot"></span>{{statusLabel .Status}}</span></dd></div>
+			<div><dt>变更</dt><dd>{{if .Changed}}是{{else}}否{{end}}</dd></div>
+			<div><dt>耗时</dt><dd>{{formatDuration .StartedAt .FinishedAt}}</dd></div>
+			<div><dt>创建时间</dt><dd class="app-date">{{formatTime .CreatedAt}}</dd></div>
+			<div><dt>开始时间</dt><dd class="app-date">{{if .StartedAt}}{{formatTime (deref .StartedAt)}}{{else}}—{{end}}</dd></div>
+			<div><dt>结束时间</dt><dd class="app-date">{{if .FinishedAt}}{{formatTime (deref .FinishedAt)}}{{else}}—{{end}}</dd></div>
+		</dl>
+		{{if .Error}}
+		<h3 class="app-section__title">错误</h3>
+		<pre class="ui-alert ui-alert--danger app-pre">{{.Error}}</pre>
+		{{end}}
+		{{if .Log}}
+		<h3 class="app-section__title">日志</h3>
+		<pre class="app-pre">{{.Log}}</pre>
+		{{end}}
+		<h3 class="app-section__title">产物版本</h3>
+		{{if $.RunVersions}}
+		<div class="ui-table-wrap app-table-wrap" role="region" aria-label="运行产物版本" tabindex="0">
+			<table class="ui-table">
+				<thead>
+					<tr><th scope="col">版本 ID</th><th scope="col">SHA256</th><th scope="col" class="app-num">大小</th><th scope="col">时间</th></tr>
+				</thead>
+				<tbody>
+					{{range $.RunVersions}}
+					<tr>
+						<td class="app-num">#{{.ID}}</td>
+						<td><code class="app-code">{{.SHA256}}</code></td>
+						<td class="app-num">{{.Size}} 字节</td>
+						<td class="app-date">{{formatTime .CreatedAt}}</td>
+					</tr>
+					{{end}}
+				</tbody>
+			</table>
+		</div>
+		{{else}}
+		<div class="app-empty">
+			<h3>暂无产物版本</h3>
+			<p>本次运行未生成新的产物版本。</p>
+		</div>
+		{{end}}
+		<div class="app-actions app-card-actions">
+			<a class="ui-btn ui-btn--ghost ui-btn--sm" href="/admin/system#runs">收起详情</a>
+		</div>
+	</section>
+	{{end}}
+</section>
+
+<section class="app-section" id="email" aria-labelledby="email-title">
+	<div class="app-section__head">
+		<div>
+			<h2 class="app-section__title" id="email-title">邮件队列</h2>
+			<p class="app-section__desc">共 {{.EmailTotal}} 条邮件；展开可查看载荷和最后错误。</p>
+		</div>
+		<a class="ui-btn ui-btn--ghost ui-btn--sm" href="/admin/system#email">刷新</a>
+	</div>
+
+	{{if not .SMTPConfigured}}
+	<div class="ui-alert ui-alert--warning" role="status">
+		<strong class="ui-alert__title">SMTP 未配置</strong>
+		邮件会保留在队列中但不会实际发送。请在配置中填写 <code>smtp.host</code> 等字段后重启服务。
+	</div>
+	{{end}}
+
+	<section class="ui-card app-toolbar-card" aria-labelledby="email-filters-title">
+		<h3 class="app-toolbar-card__title" id="email-filters-title">邮件筛选</h3>
+		<form class="app-filters" method="get" action="/admin/system">
+			<label class="ui-field">
+				<span class="ui-label">状态</span>
+				<select class="ui-select" id="estatus" name="estatus">
+					<option value="">全部状态</option>
+					<option value="pending" {{if eq .EmailFilter.Status "pending"}}selected{{end}}>待处理</option>
+					<option value="sending" {{if eq .EmailFilter.Status "sending"}}selected{{end}}>发送中</option>
+					<option value="sent" {{if eq .EmailFilter.Status "sent"}}selected{{end}}>已发送</option>
+					<option value="failed" {{if eq .EmailFilter.Status "failed"}}selected{{end}}>失败</option>
+				</select>
+			</label>
+			<div class="app-filters__actions">
+				<button class="ui-btn ui-btn--primary" type="submit">筛选</button>
+				<a class="ui-btn ui-btn--ghost" href="/admin/system#email">重置</a>
+			</div>
+		</form>
+	</section>
+
+	<section class="app-panel" aria-labelledby="email-list-title">
+		<div class="app-panel__head">
+			<div>
+				<h3 class="app-panel__title" id="email-list-title">邮件记录</h3>
+				<p class="app-panel__desc">邀请、重置和通知邮件的发送状态。</p>
+			</div>
+		</div>
+		{{if .Emails}}
+		<p class="app-table-hint">表格可左右滚动</p>
+		<div class="ui-table-wrap app-table-wrap" role="region" aria-label="邮件队列" tabindex="0">
+			<table class="ui-table app-table--runs">
+				<thead>
+					<tr><th scope="col" class="app-num">ID</th><th scope="col">收件人</th><th scope="col">模板</th><th scope="col">状态</th><th scope="col" class="app-num">尝试</th><th scope="col">下次</th><th scope="col">载荷 / 错误</th><th scope="col">操作</th></tr>
+				</thead>
+				<tbody>
+				{{range .Emails}}
+					<tr>
+						<td class="app-num">{{.ID}}</td>
+						<td>{{.ToEmail}}</td>
+						<td><code class="app-code">{{.Template}}</code></td>
+						<td>{{$tone := statusTone .Status}}<span class="ui-badge{{if ne $tone "neutral"}} ui-badge--{{$tone}}{{end}}" title="{{.Status}}"><span class="ui-dot"></span>{{statusLabel .Status}}</span></td>
+						<td class="app-num">{{.Attempts}}</td>
+						<td class="app-date">{{if .NextAttemptAt}}{{formatTime .NextAttemptAt}}{{else}}—{{end}}</td>
+						<td>
+							{{if .PayloadJSON}}<details><summary>载荷</summary><pre class="app-pre">{{.PayloadJSON}}</pre></details>{{end}}
+							{{if .LastError}}<details><summary>错误</summary><pre class="app-pre">{{.LastError}}</pre></details>{{end}}
+							{{if and (not .PayloadJSON) (not .LastError)}}—{{end}}
+						</td>
+						<td>
+						{{if or (eq .Status "failed") (eq .Status "pending")}}
+						<form method="post" action="/admin/email/{{.ID}}/retry">
+							<input type="hidden" name="_csrf" value="{{$.CSRF}}">
+							<button class="ui-btn ui-btn--secondary ui-btn--sm" type="submit">重试</button>
+						</form>
+						{{else}}
+						<span class="app-muted">—</span>
+						{{end}}
+						</td>
+					</tr>
+				{{end}}
+				</tbody>
+			</table>
+		</div>
+		{{else}}
+		<div class="app-empty">
+			<h3>暂无邮件</h3>
+			<p>邀请和通知邮件入队后会显示在这里。</p>
+		</div>
+		{{end}}
+		{{template "pagination" (dict "Pagination" .EmailPagination)}}
+	</section>
+</section>
+
+<section class="app-section" id="audit" aria-labelledby="audit-title">
+	<div class="app-section__head">
+		<div>
+			<h2 class="app-section__title" id="audit-title">账号审计</h2>
+			<p class="app-section__desc">共 {{.AuditTotal}} 条记录；详情保留原始 JSON，原始 IP 仅管理员可见。</p>
+		</div>
+		<a class="ui-btn ui-btn--ghost ui-btn--sm" href="/admin/system#audit">刷新</a>
+	</div>
+
+	<section class="ui-card app-toolbar-card" aria-labelledby="audit-filters-title">
+		<h3 class="app-toolbar-card__title" id="audit-filters-title">审计筛选</h3>
+		<form class="app-filters" method="get" action="/admin/system">
+			<label class="ui-field">
+				<span class="ui-label">动作</span>
+				<input class="ui-input" type="text" id="action" name="action" value="{{.AuditFilter.Action}}" placeholder="login / link_reset">
+			</label>
+			<label class="ui-field">
+				<span class="ui-label">操作者 ID</span>
+				<input class="ui-input" type="number" id="actor_id" name="actor_id" value="{{.Query.Get "actor_id"}}">
+			</label>
+			<label class="ui-field">
+				<span class="ui-label">目标类型</span>
+				<input class="ui-input" type="text" id="target_type" name="target_type" value="{{.AuditFilter.TargetType}}" placeholder="user">
+			</label>
+			<label class="ui-field">
+				<span class="ui-label">目标 ID</span>
+				<input class="ui-input" type="text" id="target_id" name="target_id" value="{{.AuditFilter.TargetID}}">
+			</label>
+			<div class="app-filters__actions">
+				<button class="ui-btn ui-btn--primary" type="submit">筛选</button>
+				<a class="ui-btn ui-btn--ghost" href="/admin/system#audit">重置</a>
+			</div>
+		</form>
+	</section>
+
+	<section class="app-panel" aria-labelledby="audit-list-title">
+		<div class="app-panel__head">
+			<div>
+				<h3 class="app-panel__title" id="audit-list-title">审计记录</h3>
+				<p class="app-panel__desc">登录、直链和账号管理操作。</p>
+			</div>
+		</div>
+		{{if .AuditEvents}}
+		<p class="app-table-hint">表格可左右滚动</p>
+		<div class="ui-table-wrap app-table-wrap" role="region" aria-label="账号审计" tabindex="0">
+			<table class="ui-table app-table--audit">
+				<thead>
+					<tr><th scope="col">时间</th><th scope="col">来源</th><th scope="col">动作</th><th scope="col">目标</th><th scope="col">细节</th><th scope="col">IP</th></tr>
+				</thead>
+				<tbody>
+				{{range .AuditEvents}}
+					<tr>
+						<td class="app-date">{{formatTime .CreatedAt}}</td>
+						<td>{{if .ActorID}}{{deref .ActorID}}（{{statusLabel .ActorRole}}）{{else}}system{{end}}</td>
+						<td><code class="app-code">{{.Action}}</code></td>
+						<td>{{.TargetType}}:{{.TargetID}}</td>
+						<td>{{if .DetailJSON}}<details><summary>查看</summary><pre class="app-pre">{{.DetailJSON}}</pre></details>{{else}}—{{end}}</td>
+						<td><code class="app-code">{{if .IPRaw}}{{.IPRaw}}{{else}}{{shortHash .IPHash}}{{end}}</code></td>
+					</tr>
+				{{end}}
+				</tbody>
+			</table>
+		</div>
+		{{else}}
+		<div class="app-empty">
+			<h3>暂无审计记录</h3>
+			<p>调整筛选条件或等待账号操作产生记录。</p>
+		</div>
+		{{end}}
+		{{template "pagination" (dict "Pagination" .AuditPagination)}}
+	</section>
+</section>
+{{end}}

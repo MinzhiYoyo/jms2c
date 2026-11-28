@@ -1,0 +1,117 @@
+/* UI Design tokens: neutral baseline. Theme files override these values. */
+:root,
+[data-theme="neutral"] {
+  color-scheme: light;
+
+  /* semantic colors: neutral light */
+  --ui-bg: #f7f7f5;
+  --ui-surface: #ffffff;
+  --ui-surface-2: #f0f0ed;
+  --ui-overlay: rgba(16, 16, 18, .48);
+  --ui-text: #1c1c1a;
+  --ui-text-muted: #5f5f5a;
+  --ui-text-inverse: #ffffff;
+  --ui-border: #dcdcd6;
+  --ui-border-strong: #b8b8b0;
+  --ui-primary: #1a63d8;
+  --ui-primary-fg: #ffffff;
+  --ui-primary-hover: #1450b0;
+  --ui-accent: #7c3aed;
+  --ui-accent-fg: #ffffff;
+  --ui-success: #0f7b3f;
+  --ui-success-fg: #ffffff;
+  --ui-warning: #9a6400;
+  --ui-warning-fg: #ffffff;
+  --ui-danger: #b42318;
+  --ui-danger-fg: #ffffff;
+  --ui-info: #0b6e8a;
+  --ui-info-fg: #ffffff;
+  --ui-ring: #1a63d8;
+
+  /* type scale; font families live in typography.css */
+  --ui-text-xs: .75rem;
+  --ui-text-sm: .875rem;
+  --ui-text-base: 1rem;
+  --ui-text-lg: 1.125rem;
+  --ui-text-xl: 1.375rem;
+  --ui-text-2xl: 1.75rem;
+  --ui-text-3xl: 2.25rem;
+  --ui-leading: 1.6;
+  --ui-heading-weight: 700;
+  --ui-heading-tracking: -0.01em;
+
+  /* spacing */
+  --ui-space-1: .25rem;
+  --ui-space-2: .5rem;
+  --ui-space-3: .75rem;
+  --ui-space-4: 1rem;
+  --ui-space-5: 1.5rem;
+  --ui-space-6: 2rem;
+  --ui-space-7: 3rem;
+  --ui-space-8: 4rem;
+
+  /* shape */
+  --ui-radius-sm: 6px;
+  --ui-radius: 10px;
+  --ui-radius-lg: 16px;
+  --ui-radius-full: 999px;
+  --ui-border-width: 1px;
+  --ui-btn-radius: var(--ui-radius);
+  --ui-btn-clip: none;
+  --ui-input-radius: var(--ui-radius);
+  --ui-card-radius: var(--ui-radius-lg);
+
+  /* elevation */
+  --ui-shadow-sm: 0 1px 2px rgba(16, 16, 18, .06);
+  --ui-shadow: 0 8px 24px rgba(16, 16, 18, .08);
+  --ui-shadow-lg: 0 20px 48px rgba(16, 16, 18, .16);
+  --ui-btn-shadow: none;
+  --ui-card-shadow: var(--ui-shadow-sm);
+  --ui-modal-shadow: var(--ui-shadow-lg);
+  --ui-glow: 0 0 0 transparent;
+
+  /* motion */
+  --ui-duration: 160ms;
+  --ui-ease: cubic-bezier(.2, .8, .2, 1);
+
+  /* ambient background */
+  --ui-ambient-image: none;
+  --ui-ambient-size: auto;
+  --ui-ambient-opacity: 0;
+  --ui-ambient-blend: normal;
+}
+
+[data-mode="dark"],
+[data-theme="neutral"][data-mode="dark"] {
+  color-scheme: dark;
+
+  --ui-bg: #0f0f10;
+  --ui-surface: #18181b;
+  --ui-surface-2: #222226;
+  --ui-overlay: rgba(0, 0, 0, .62);
+  --ui-text: #f4f4f5;
+  --ui-text-muted: #a1a1aa;
+  --ui-text-inverse: #0b0b0d;
+  --ui-border: #2e2e33;
+  --ui-border-strong: #4a4a52;
+  --ui-primary: #6ea8fe;
+  --ui-primary-fg: #0b1220;
+  --ui-primary-hover: #8bb8ff;
+  --ui-accent: #c4a7ff;
+  --ui-accent-fg: #1a1030;
+  --ui-success: #4ade80;
+  --ui-success-fg: #052e16;
+  --ui-warning: #fbbf24;
+  --ui-warning-fg: #3a2500;
+  --ui-danger: #f87171;
+  --ui-danger-fg: #3a0a0a;
+  --ui-info: #67e8f9;
+  --ui-info-fg: #062a30;
+  --ui-ring: #6ea8fe;
+
+  --ui-shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);
+  --ui-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+  --ui-shadow-lg: 0 20px 48px rgba(0, 0, 0, .6);
+  --ui-card-shadow: var(--ui-shadow-sm);
+  --ui-modal-shadow: var(--ui-shadow-lg);
+}

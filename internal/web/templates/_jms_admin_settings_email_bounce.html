@@ -1,0 +1,157 @@
+{{define "jms_admin_settings_email_bounce"}}
+{{$eb := .EmailBounce}}
+<section class="jms-card" id="suppressions" aria-labelledby="jms-suppressions-title">
+	<div class="jms-card__body">
+		<div class="jms-card__head">
+			<div>
+				<h2 class="jms-card__title" id="jms-suppressions-title">邮件退信与抑制</h2>
+				<p class="jms-card__desc">硬退信地址停止接收非安全邮件；安全邮件仍会入队并标记失败，等待管理员处理。配置只读，修改后重启生效。</p>
+			</div>
+			<div class="jms-badges">
+				{{if $eb.BounceEnabled}}<span class="ui-badge ui-badge--success"><span class="ui-dot"></span>退信抑制已开启</span>{{else}}<span class="ui-badge ui-badge--neutral">退信抑制已关闭</span>{{end}}
+				{{if $eb.DSNEnabled}}<span class="ui-badge ui-badge--info">DSN 扫描已开启</span>{{else}}<span class="ui-badge ui-badge--neutral">DSN 扫描已关闭</span>{{end}}
+			</div>
+		</div>
+
+		<dl class="jms-kv">
+			<div><dt>抑制检查</dt><dd>{{if $eb.BounceEnabled}}开启{{else}}关闭{{end}}</dd></div>
+			<div><dt>DSN 目录扫描</dt><dd>{{if $eb.DSNEnabled}}开启{{else}}关闭{{end}}</dd></div>
+			<div><dt>DSN 目录</dt><dd><code class="jms-code">{{$eb.DSNDir}}</code></dd></div>
+			<div><dt>生效中的抑制</dt><dd>{{$eb.ActiveCount}} 个</dd></div>
+		</dl>
+		<p class="jms-note">页面不提供运行时开关；关闭退信抑制、DSN 扫描或调整目录需要修改配置文件并重启。被抑制的安全邮件可在下方解除后重试。</p>
+
+		<div class="jms-subsection" aria-labelledby="jms-suppress-manual-title">
+			<h3 class="jms-section-title" id="jms-suppress-manual-title">手工抑制邮箱</h3>
+			<form class="jms-form-grid" method="post" action="/admin/email/suppressions">
+				<input type="hidden" name="_csrf" value="{{.CSRF}}">
+				<label class="ui-field" for="jms-suppress-email">
+					<span class="ui-label">邮箱</span>
+					<input class="ui-input" type="email" id="jms-suppress-email" name="email" autocomplete="off" required placeholder="user@example.com">
+				</label>
+				<label class="ui-field" for="jms-suppress-reason">
+					<span class="ui-label">原因</span>
+					<input class="ui-input" type="text" id="jms-suppress-reason" name="reason" maxlength="200" required placeholder="例如：用户要求停止发送">
+					<span class="jms-muted jms-small">原因写入审计，最多 200 个字符；抑制记录本身标记为“手工抑制”。</span>
+				</label>
+				<div class="jms-form-grid__actions">
+					<button class="ui-btn ui-btn--danger" type="submit">添加抑制</button>
+				</div>
+			</form>
+		</div>
+
+		<div class="jms-subsection" aria-labelledby="jms-suppressions-list-title">
+			<div class="jms-card__head">
+				<div>
+					<h3 class="jms-section-title" id="jms-suppressions-list-title">抑制列表</h3>
+					<p class="jms-card__desc">默认只看生效中的抑制；解除只影响后续发送，不改写历史退信。</p>
+				</div>
+			</div>
+			<form class="jms-row" method="get" action="/admin/settings#suppressions">
+				<label class="ui-field" for="jms-suppress-query">
+					<span class="ui-label">筛选邮箱</span>
+					<input class="ui-input" type="search" id="jms-suppress-query" name="sq" value="{{$eb.SuppressionQuery}}" placeholder="精确邮箱">
+				</label>
+				<label class="ui-field" for="jms-suppress-status">
+					<span class="ui-label">状态</span>
+					<select class="ui-select" id="jms-suppress-status" name="sstatus">
+						<option value="active"{{if eq $eb.SuppressionStatus "active"}} selected{{end}}>生效中</option>
+						<option value="released"{{if eq $eb.SuppressionStatus "released"}} selected{{end}}>已解除</option>
+						<option value="all"{{if eq $eb.SuppressionStatus "all"}} selected{{end}}>全部</option>
+					</select>
+				</label>
+				<div class="jms-form-grid__actions">
+					<button class="ui-btn ui-btn--secondary ui-btn--sm" type="submit">筛选</button>
+				</div>
+			</form>
+
+			{{if $eb.Suppressions}}
+			<div class="jms-table-wrap ui-scrollbar" role="region" aria-label="邮件抑制列表" tabindex="0">
+				<table class="jms-table">
+					<thead>
+						<tr>
+							<th scope="col">邮箱</th>
+							<th scope="col">用户</th>
+							<th scope="col">原因</th>
+							<th scope="col">创建者</th>
+							<th scope="col">创建时间</th>
+							<th scope="col">状态</th>
+							<th scope="col">操作</th>
+						</tr>
+					</thead>
+					<tbody>
+					{{range $eb.Suppressions}}
+						<tr>
+							<td><span class="jms-break">{{.Email}}</span></td>
+							<td>{{.UserLabel}}</td>
+							<td>{{.ReasonLabel}}</td>
+							<td>{{.CreatedByLabel}}</td>
+							<td class="jms-date">{{formatTime .CreatedAt}}</td>
+							<td>
+								{{if .Active}}<span class="ui-badge ui-badge--danger"><span class="ui-dot"></span>生效中</span>
+								{{else}}<span class="ui-badge ui-badge--neutral">已解除</span>
+								<span class="jms-muted jms-small">{{if .ReleasedAt}}{{formatTime (deref .ReleasedAt)}}{{end}}{{if .ReleasedByLabel}} · {{.ReleasedByLabel}}{{end}}</span>{{end}}
+							</td>
+							<td>
+								{{if .Active}}
+								<form class="jms-row" method="post" action="/admin/email/suppressions/{{.ID}}/release" data-confirm="解除后该邮箱会恢复接收非安全邮件；勾选重试会重置因抑制失败的邮件，确定继续？" data-confirm-title="解除抑制？">
+									<input type="hidden" name="_csrf" value="{{$.CSRF}}">
+									<label class="ui-check jms-small"><input type="checkbox" name="retry_failed" value="1"> 重试失败邮件</label>
+									<button class="ui-btn ui-btn--secondary ui-btn--sm" type="submit">解除</button>
+								</form>
+								{{else}}<span class="jms-muted">—</span>{{end}}
+							</td>
+						</tr>
+					{{end}}
+					</tbody>
+				</table>
+			</div>
+			{{template "jms_pagination" (dict "Pagination" $eb.SuppressionPagination)}}
+			{{else}}
+			<div class="jms-empty">
+				<h3>没有匹配的抑制记录</h3>
+				<p>硬退信或手工抑制会显示在这里；当前筛选条件下为空。</p>
+			</div>
+			{{end}}
+		</div>
+
+		<div class="jms-subsection" aria-labelledby="jms-bounces-title">
+			<h3 class="jms-section-title" id="jms-bounces-title">退信记录</h3>
+			<p class="jms-card__desc">只保存结构化分类与诊断摘要；不展示 DSN 原文、邮件头或正文。</p>
+			{{if $eb.Bounces}}
+			<div class="jms-table-wrap ui-scrollbar" role="region" aria-label="邮件退信记录" tabindex="0">
+				<table class="jms-table">
+					<thead>
+						<tr>
+							<th scope="col">时间</th>
+							<th scope="col">邮箱</th>
+							<th scope="col">类型</th>
+							<th scope="col">来源</th>
+							<th scope="col">模板</th>
+							<th scope="col">SMTP</th>
+							<th scope="col">增强状态</th>
+						</tr>
+					</thead>
+					<tbody>
+					{{range $eb.Bounces}}
+						<tr>
+							<td class="jms-date">{{formatTime .CreatedAt}}</td>
+							<td><span class="jms-break">{{.Email}}</span></td>
+							<td><span class="ui-badge{{if eq .Kind "hard"}} ui-badge--danger{{else if eq .Kind "soft"}} ui-badge--warning{{end}}">{{.KindLabel}}</span></td>
+							<td>{{.SourceLabel}}</td>
+							<td><code class="jms-code">{{if .Template}}{{.Template}}{{else}}—{{end}}</code></td>
+							<td class="jms-num">{{if .SMTPCode}}{{.SMTPCode}}{{else}}—{{end}}</td>
+							<td>{{if .EnhancedStatus}}<code class="jms-code">{{.EnhancedStatus}}</code>{{else}}—{{end}}</td>
+						</tr>
+					{{end}}
+					</tbody>
+				</table>
+			</div>
+			{{template "jms_pagination" (dict "Pagination" $eb.BouncePagination)}}
+			{{else}}
+			<p class="jms-note">当前没有退信记录。</p>
+			{{end}}
+		</div>
+	</div>
+</section>
+{{end}}

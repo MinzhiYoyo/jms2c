@@ -1,0 +1,45 @@
+﻿{{define "jms_admin_traffic"}}
+<section class="jms-card jms-section" id="subscription" aria-labelledby="jms-subscription-traffic-title">
+	<div class="jms-card__body">
+		<div class="jms-card__head">
+			<div>
+				<h2 class="jms-card__title" id="jms-subscription-traffic-title">订阅状态</h2>
+				<p class="jms-card__desc">来自最近一次成功运行的流量快照；每个任务一行。</p>
+			</div>
+		</div>
+		{{if .}}
+		<p class="app-table-hint" id="jms-traffic-scroll-hint">表格可左右滚动</p>
+		<div class="jms-table-wrap ui-scrollbar" role="region" aria-label="订阅状态" tabindex="0" data-table-scroll-hint="jms-traffic-scroll-hint">
+			<table class="jms-table jms-table--traffic">
+				<thead>
+					<tr>
+						<th scope="col">任务</th>
+						<th scope="col">下次流量重置</th>
+						<th scope="col">已用流量 / 总流量</th>
+						<th scope="col">待使用流量</th>
+						<th scope="col">快照时间</th>
+					</tr>
+				</thead>
+				<tbody>
+				{{range .}}
+					<tr>
+						<td class="jms-nowrap"><code class="jms-code">{{.JobName}}</code>{{if .ArtifactSlug}} <span class="jms-muted jms-small">{{.ArtifactSlug}}</span>{{end}}</td>
+						{{if .HasData}}
+						<td class="jms-date">{{if .NextReset}}{{formatTime .NextReset}}{{else}}—{{end}}</td>
+						<td class="jms-num">{{.UsedText}}</td>
+						<td class="jms-num">{{.RemainingText}}</td>
+						<td class="jms-date">{{formatTime .SnapshotAt}}</td>
+						{{else}}
+						<td colspan="4" class="jms-muted">等待首次成功运行</td>
+						{{end}}
+					</tr>
+				{{end}}
+				</tbody>
+			</table>
+		</div>
+		{{else}}
+		<p class="jms-note">还没有配置任务。</p>
+		{{end}}
+	</div>
+</section>
+{{end}}

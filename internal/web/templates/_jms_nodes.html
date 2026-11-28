@@ -1,0 +1,64 @@
+{{define "jms_node_inventory"}}
+{{if .Rows}}
+<p class="app-table-hint" id="jms-nodes-scroll-hint">表格可左右滚动</p>
+<div class="jms-table-wrap jms-table-wrap--nodes ui-scrollbar" role="region" aria-label="节点清单" tabindex="0" data-table-scroll-hint="jms-nodes-scroll-hint">
+	<table class="jms-table jms-table--nodes">
+		<thead>
+			<tr>
+				<th scope="col">节点</th>
+				<th scope="col">国家/地区</th>
+				<th scope="col">协议</th>
+				<th scope="col">服务器</th>
+				<th scope="col">状态</th>
+				<th scope="col">最近出现</th>
+				{{if .ShowJob}}<th scope="col">任务</th>{{end}}
+				{{if .ShowArtifact}}<th scope="col">产物</th>{{end}}
+			</tr>
+		</thead>
+		<tbody>
+		{{range .Rows}}
+			{{$available := eq .StatusLabel "可用"}}
+			<tr>
+				<td>
+					<span class="jms-node-cell">
+						<strong>{{.Name}}</strong>
+						{{if .ShowOriginal}}<span class="jms-muted jms-small">{{.OriginalName}}</span>{{end}}
+					</span>
+				</td>
+				<td>
+					<span class="jms-node-country" title="{{.CountryTitle}}">
+						{{if .CountryFlag}}<span class="jms-node-flag" aria-hidden="true">{{.CountryFlag}}</span>{{end}}
+						<span>{{.CountryName}}</span>
+						{{if .ShowCountryCode}}<code class="jms-code jms-muted">{{.CountryCode}}</code>{{end}}
+					</span>
+				</td>
+				<td>
+					<span class="jms-node-proto">
+						<code class="jms-code">{{.Type}}</code>
+						{{if .Network}}<span class="jms-muted jms-small">{{.Network}}</span>{{end}}
+						{{if .TLS}}<span class="ui-badge ui-badge--info">TLS</span>{{end}}
+					</span>
+				</td>
+				<td>
+					<span class="jms-node-server">
+						<code class="jms-code">{{.Server}}</code>
+						{{if .ResolvedIP}}<span class="jms-muted jms-small">{{.ResolvedIP}}</span>{{end}}
+					</span>
+				</td>
+				<td><span class="ui-badge ui-badge--{{if $available}}success{{else}}warning{{end}}"><span class="ui-dot"></span>{{if $available}}可用{{else}}不可用{{end}}</span></td>
+				<td class="jms-date">{{if .LastSeen}}{{formatTime .LastSeen}}{{else}}—{{end}}</td>
+				{{if $.ShowJob}}<td><code class="jms-code">{{.JobName}}</code></td>{{end}}
+				{{if $.ShowArtifact}}<td><code class="jms-code">{{.ArtifactSlug}}</code></td>{{end}}
+			</tr>
+		{{end}}
+		</tbody>
+	</table>
+</div>
+{{if .Truncated}}<p class="jms-note">仅显示前 {{.Limit}} 个节点。</p>{{end}}
+{{else}}
+<div class="jms-empty">
+	<h3>{{.EmptyTitle}}</h3>
+	<p>{{.EmptyText}}</p>
+</div>
+{{end}}
+{{end}}

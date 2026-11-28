@@ -1,0 +1,85 @@
+/* Geek: Gruvbox light / dark, warm terminal, dot grid. */
+[data-theme="geek"] {
+  --ui-bg: #fbf1c7;
+  --ui-surface: #fff9e6;
+  --ui-surface-2: #ebdbb2;
+  --ui-overlay: rgba(60, 56, 54, .45);
+  --ui-text: #3c3836;
+  --ui-text-muted: #6f6257;
+  --ui-text-inverse: #fbf1c7;
+  --ui-border: #d5c4a1;
+  --ui-border-strong: #bdae93;
+  --ui-primary: #6b6608;
+  --ui-primary-fg: #fbf1c7;
+  --ui-primary-hover: #565200;
+  --ui-accent: #af3a03;
+  --ui-accent-fg: #fbf1c7;
+  --ui-success: #6b6608;
+  --ui-success-fg: #fbf1c7;
+  --ui-warning: #8a5a00;
+  --ui-warning-fg: #fbf1c7;
+  --ui-danger: #9d0006;
+  --ui-danger-fg: #fbf1c7;
+  --ui-info: #076678;
+  --ui-info-fg: #fbf1c7;
+  --ui-ring: #6b6608;
+
+  --ui-radius-sm: 1px;
+  --ui-radius: 2px;
+  --ui-radius-lg: 2px;
+  --ui-btn-radius: 2px;
+  --ui-input-radius: 2px;
+  --ui-card-radius: 2px;
+
+  --ui-shadow-sm: 0 1px 0 rgba(60, 56, 54, .12);
+  --ui-shadow: 0 6px 0 rgba(60, 56, 54, .08);
+  --ui-shadow-lg: 0 12px 0 rgba(60, 56, 54, .10);
+  --ui-card-shadow: var(--ui-shadow-sm);
+  --ui-modal-shadow: var(--ui-shadow-lg);
+  --ui-glow: 0 0 0 transparent;
+
+  --ui-ambient-image: radial-gradient(rgba(60, 56, 54, .16) 1px, transparent 1px);
+  --ui-ambient-size: 10px 10px;
+  --ui-ambient-opacity: .35;
+  --ui-ambient-blend: normal;
+}
+
+[data-theme="geek"][data-mode="dark"] {
+  color-scheme: dark;
+
+  --ui-bg: #282828;
+  --ui-surface: #32302f;
+  --ui-surface-2: #3c3836;
+  --ui-overlay: rgba(0, 0, 0, .66);
+  --ui-text: #ebdbb2;
+  --ui-text-muted: #a89984;
+  --ui-text-inverse: #282828;
+  --ui-border: #504945;
+  --ui-border-strong: #665c54;
+  --ui-primary: #b8bb26;
+  --ui-primary-fg: #282828;
+  --ui-primary-hover: #d5d84a;
+  --ui-accent: #fe8019;
+  --ui-accent-fg: #282828;
+  --ui-success: #b8bb26;
+  --ui-success-fg: #282828;
+  --ui-warning: #fabd2f;
+  --ui-warning-fg: #282828;
+  --ui-danger: #fb4934;
+  --ui-danger-fg: #1d2021;
+  --ui-info: #83a598;
+  --ui-info-fg: #282828;
+  --ui-ring: #b8bb26;
+
+  --ui-shadow-sm: 0 0 0 1px rgba(184, 187, 38, .16);
+  --ui-shadow: 0 0 18px rgba(184, 187, 38, .12);
+  --ui-shadow-lg: 0 0 36px rgba(184, 187, 38, .18);
+  --ui-card-shadow: var(--ui-shadow-sm);
+  --ui-modal-shadow: var(--ui-shadow-lg);
+  --ui-glow: 0 0 18px rgba(184, 187, 38, .28);
+
+  --ui-ambient-image: radial-gradient(rgba(235, 219, 178, .14) 1px, transparent 1px);
+  --ui-ambient-size: 10px 10px;
+  --ui-ambient-opacity: .35;
+  --ui-ambient-blend: screen;
+}

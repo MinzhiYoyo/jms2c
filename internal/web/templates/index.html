@@ -1,0 +1,23 @@
+{{template "layout" .}}
+{{define "content"}}
+<header class="app-page-head">
+	<div>
+		<p class="app-eyebrow">jms2c</p>
+		<h1 class="app-page-title">订阅配置分发</h1>
+		<p class="app-page-desc">定时生成订阅配置，为每位用户签发独立直链。</p>
+	</div>
+</header>
+<section class="ui-card">
+	<div class="ui-card__body ui-stack">
+		<p>欢迎使用 jms2c。</p>
+		{{if not .User}}
+		<p class="ui-muted"><a href="/login">登录</a> 以访问您的账号。</p>
+		{{else}}
+		<div class="app-actions">
+			<a class="ui-btn ui-btn--primary" href="/account">进入账号</a>
+			{{if .User.IsAdmin}}<a class="ui-btn ui-btn--secondary" href="/admin">管理后台</a>{{end}}
+		</div>
+		{{end}}
+	</div>
+</section>
+{{end}}

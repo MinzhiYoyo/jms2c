@@ -1,0 +1,99 @@
+{{template "jms_layout" .}}
+{{define "content"}}
+{{$imp := not .CanManage}}
+<header class="jms-page-head">
+	<div>
+		<h1 class="jms-page__title">设置</h1>
+		<p class="jms-page__desc">修改密码、订阅更新通知与本地主题偏好。</p>
+	</div>
+</header>
+
+{{if .Error}}<div class="ui-alert ui-alert--danger" role="alert"><strong class="ui-alert__title">保存失败</strong>{{.Error}}</div>{{end}}
+{{if .Message}}<div class="ui-alert ui-alert--success" role="status">{{.Message}}</div>{{end}}
+{{template "jms_readonly_note" .}}
+
+<section class="jms-card jms-section" aria-labelledby="jms-password-title">
+	<div class="jms-card__body">
+		<div class="jms-card__head">
+			<div>
+				<h2 class="jms-card__title" id="jms-password-title">修改密码</h2>
+				<p class="jms-card__desc">成功后除当前会话外的其他登录会话立即失效。</p>
+			</div>
+		</div>
+		<form class="jms-form-grid" method="post" action="/account/password">
+			<input type="hidden" name="_csrf" value="{{.CSRF}}">
+			<label class="ui-field" for="jms-current-password">
+				<span class="ui-label">当前密码</span>
+				<input class="ui-input" type="password" id="jms-current-password" name="current_password" autocomplete="current-password" required{{if $imp}} disabled{{end}}>
+			</label>
+			<label class="ui-field" for="jms-new-password">
+				<span class="ui-label">新密码</span>
+				<input class="ui-input" type="password" id="jms-new-password" name="new_password" autocomplete="new-password" required minlength="10" maxlength="128"{{if $imp}} disabled{{end}}>
+			</label>
+			<label class="ui-field" for="jms-confirm-password">
+				<span class="ui-label">确认新密码</span>
+				<input class="ui-input" type="password" id="jms-confirm-password" name="confirm_password" autocomplete="new-password" required minlength="10" maxlength="128"{{if $imp}} disabled{{end}}>
+			</label>
+			<div class="jms-form-grid__actions">
+				<button class="ui-btn ui-btn--primary" type="submit"{{if $imp}} disabled{{end}}>保存密码</button>
+			</div>
+		</form>
+		{{if $imp}}<p class="jms-note">冒充查看模式下不可操作。</p>{{end}}
+	</div>
+</section>
+
+<section class="jms-card jms-section" aria-labelledby="jms-notifications-title">
+	<div class="jms-card__body">
+		<div class="jms-card__head">
+			<div>
+				<h2 class="jms-card__title" id="jms-notifications-title">更新通知</h2>
+				<p class="jms-card__desc">订阅配置变化时发送到账号邮箱；安全邮件不受此开关影响。</p>
+			</div>
+		</div>
+		<form class="jms-stack" method="post" action="/account/notifications">
+			<input type="hidden" name="_csrf" value="{{.CSRF}}">
+			<label class="ui-switch">
+				<input type="checkbox" name="notify_updates"{{if .NotifyUpdates}} checked{{end}}{{if $imp}} disabled{{end}}>
+				<span class="ui-switch__track" aria-hidden="true"></span>
+				<span>订阅配置更新通知</span>
+			</label>
+			<p class="ui-help">默认关闭。开启后，产物内容变化时发送更新提醒；账号、密码和链接重置等安全邮件始终发送。</p>
+			<div class="jms-row">
+				<button class="ui-btn ui-btn--primary" type="submit"{{if $imp}} disabled{{end}}>保存通知设置</button>
+			</div>
+		</form>
+	</div>
+</section>
+
+<section class="jms-card jms-section" aria-labelledby="jms-theme-title">
+	<div class="jms-card__body">
+		<div class="jms-card__head">
+			<div>
+				<h2 class="jms-card__title" id="jms-theme-title">主题</h2>
+				<p class="jms-card__desc">仅保存在当前浏览器，立即预览，不影响权限、审计或服务端行为。</p>
+			</div>
+			<button class="ui-btn ui-btn--ghost ui-btn--sm" type="button" data-theme-reset>恢复默认</button>
+		</div>
+		<div class="jms-form-grid">
+			<div class="ui-field" role="group" aria-label="主题">
+				<span class="ui-label">主题</span>
+				<div class="jms-actions-row" data-theme-options>
+					<button class="ui-btn ui-btn--secondary" type="button" data-theme-set="sakura" title="sakura">樱花</button>
+					<button class="ui-btn ui-btn--secondary" type="button" data-theme-set="cyberpunk" title="cyberpunk">赛博朋克</button>
+					<button class="ui-btn ui-btn--secondary" type="button" data-theme-set="geek" title="geek">极客</button>
+					<button class="ui-btn ui-btn--secondary" type="button" data-theme-set="anime" title="anime">二次元</button>
+				</div>
+			</div>
+			<div class="ui-field" role="group" aria-label="明暗">
+				<span class="ui-label">明暗</span>
+				<div class="jms-actions-row" data-mode-options>
+					<button class="ui-btn ui-btn--secondary" type="button" data-mode-set="auto" title="auto">跟随系统</button>
+					<button class="ui-btn ui-btn--secondary" type="button" data-mode-set="light" title="light">浅色</button>
+					<button class="ui-btn ui-btn--secondary" type="button" data-mode-set="dark" title="dark">深色</button>
+				</div>
+			</div>
+		</div>
+		<p class="ui-help">当前：<strong data-theme-name>樱花</strong> · <strong data-mode-name>跟随系统</strong>。恢复到 <code>sakura</code> + <code>auto</code>。</p>
+	</div>
+</section>
+{{end}}

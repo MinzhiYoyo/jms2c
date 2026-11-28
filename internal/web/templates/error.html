@@ -1,0 +1,13 @@
+{{template "jms_layout" .}}
+{{define "content"}}
+<section class="jms-card jms-auth__card" aria-labelledby="jms-error-title">
+	<div>
+		<p class="jms-muted jms-small">{{.Status}}</p>
+		<h1 class="jms-auth__title" id="jms-error-title">{{.Title}}</h1>
+	</div>
+	{{if .RequestID}}<p class="jms-muted jms-small jms-break">Request ID：<code class="jms-code">{{.RequestID}}</code></p>{{end}}
+	<div class="jms-actions-row">
+		<a class="ui-btn ui-btn--primary" href="{{if .User}}{{if .User.IsAdmin}}/admin{{else}}/account{{end}}{{else}}/login{{end}}">返回{{if .User}}概览{{else}}登录{{end}}</a>
+	</div>
+</section>
+{{end}}

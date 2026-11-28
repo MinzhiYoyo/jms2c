@@ -1,0 +1,89 @@
+/* Typography roles: display, body, UI, mono, numeric. */
+:root {
+  --ui-font-display: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --ui-font-body: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --ui-font-ui: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --ui-font-mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  --ui-font-numeric: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  --ui-font-weight-body: 400;
+  --ui-font-weight-ui: 500;
+  --ui-heading-weight: 700;
+  --ui-heading-tracking: -.01em;
+}
+
+[data-theme="sakura"] {
+  --ui-font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "LXGW WenKai", "SimSun", Georgia, serif;
+  --ui-font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --ui-font-ui: var(--ui-font-body);
+  --ui-font-mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  --ui-font-numeric: var(--ui-font-mono);
+  --ui-heading-weight: 700;
+  --ui-heading-tracking: .01em;
+}
+
+[data-theme="cyberpunk"] {
+  --ui-font-display: "Space Grotesk", "Bahnschrift", "Segoe UI", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --ui-font-body: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --ui-font-ui: var(--ui-font-display);
+  --ui-font-mono: "JetBrains Mono", "IBM Plex Mono", "Cascadia Code", monospace;
+  --ui-font-numeric: var(--ui-font-mono);
+  --ui-heading-weight: 700;
+  --ui-heading-tracking: .04em;
+}
+
+[data-theme="geek"] {
+  --ui-font-display: "Sarasa Mono SC", "JetBrains Mono", "Cascadia Code", "Noto Sans SC", "Microsoft YaHei", Consolas, monospace;
+  --ui-font-body: "Sarasa Mono SC", "JetBrains Mono", "Cascadia Code", "Noto Sans SC", "Microsoft YaHei", Consolas, monospace;
+  --ui-font-ui: var(--ui-font-body);
+  --ui-font-mono: var(--ui-font-body);
+  --ui-font-numeric: var(--ui-font-mono);
+  --ui-heading-weight: 700;
+  --ui-heading-tracking: -.02em;
+}
+
+[data-theme="anime"] {
+  --ui-font-display: "ZCOOL KuaiLe", "Nunito", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --ui-font-body: "Nunito", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --ui-font-ui: var(--ui-font-body);
+  --ui-font-mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  --ui-font-numeric: var(--ui-font-mono);
+  --ui-heading-weight: 900;
+  --ui-heading-tracking: -.01em;
+}
+
+.ui-font-display { font-family: var(--ui-font-display); }
+.ui-font-body { font-family: var(--ui-font-body); }
+.ui-font-ui { font-family: var(--ui-font-ui); }
+.ui-font-mono { font-family: var(--ui-font-mono); }
+
+.ui-numeric {
+  font-family: var(--ui-font-numeric);
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-prose {
+  max-width: 68ch;
+  font-family: var(--ui-font-body);
+  line-height: var(--ui-leading);
+}
+
+.ui-prose h1,
+.ui-prose h2,
+.ui-prose h3,
+.ui-prose h4,
+.ui-prose h5,
+.ui-prose h6 {
+  font-family: var(--ui-font-display);
+  font-weight: var(--ui-heading-weight);
+  letter-spacing: var(--ui-heading-tracking);
+}
+
+.ui-prose p {
+  margin-bottom: var(--ui-space-4);
+}
+
+.ui-prose code,
+.ui-prose kbd,
+.ui-prose pre {
+  font-family: var(--ui-font-mono);
+}

@@ -1,0 +1,62 @@
+{{template "jms_layout" .}}
+{{define "content"}}
+<header class="jms-page-head">
+	<div>
+		<h1 class="jms-page__title">退订每周摘要</h1>
+		<p class="jms-page__desc">该链接只关闭每周摘要邮件，不影响安全邮件、更新邮件或其他通知。</p>
+	</div>
+</header>
+
+{{if .Invalid}}
+<section class="jms-card" aria-labelledby="jms-digest-invalid-title">
+	<div class="jms-card__body">
+		<div class="jms-card__head">
+			<div>
+				<h2 class="jms-card__title" id="jms-digest-invalid-title">链接无效或已过期</h2>
+				<p class="jms-card__desc">退订链接默认有效 30 天。请登录后在账号设置中关闭每周摘要，或等待下一封周报中的新链接。</p>
+			</div>
+			<span class="ui-badge ui-badge--danger">410</span>
+		</div>
+		<div class="jms-actions-row">
+			<a class="ui-btn ui-btn--primary" href="/login">登录</a>
+			<a class="ui-btn ui-btn--secondary" href="/">返回首页</a>
+		</div>
+	</div>
+</section>
+{{else if .Done}}
+<section class="jms-card" aria-labelledby="jms-digest-done-title">
+	<div class="jms-card__body">
+		<div class="jms-card__head">
+			<div>
+				<h2 class="jms-card__title" id="jms-digest-done-title">已退订每周摘要</h2>
+				<p class="jms-card__desc">{{if .Already}}该账号原本就不再接收每周摘要，本次操作没有改变其他设置。{{else}}之后不会再收到每周摘要。{{end}}安全邮件和更新邮件不受影响。</p>
+			</div>
+			<span class="ui-badge ui-badge--success">完成</span>
+		</div>
+		<p class="jms-note">如需重新订阅，请登录后在“设置 → 通知”中重新开启每周摘要。</p>
+		<div class="jms-actions-row">
+			<a class="ui-btn ui-btn--primary" href="/account/settings">登录并修改设置</a>
+		</div>
+	</div>
+</section>
+{{else}}
+<section class="jms-card" aria-labelledby="jms-digest-confirm-title">
+	<div class="jms-card__body">
+		<div class="jms-card__head">
+			<div>
+				<h2 class="jms-card__title" id="jms-digest-confirm-title">确认关闭每周摘要？</h2>
+				<p class="jms-card__desc">确认后会立即关闭该账号的每周摘要，并取消尚未发送的周报。此操作不要求登录，也不会展示账号信息。</p>
+			</div>
+		</div>
+		<form class="jms-form-grid" method="post" action="/account/digest/unsubscribe">
+			<input type="hidden" name="_csrf" value="{{.CSRF}}">
+			<input type="hidden" name="token" value="{{.Token}}">
+			<div class="jms-form-grid__actions">
+				<button class="ui-btn ui-btn--danger" type="submit">确认退订每周摘要</button>
+			</div>
+		</form>
+		<p class="jms-note">只关闭周报；更新邮件、节点变化、直链到期提醒和安全邮件都不会被关闭。</p>
+	</div>
+</section>
+{{end}}
+{{end}}

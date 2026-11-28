@@ -1,0 +1,431 @@
+{{template "jms_layout" .}}
+{{define "content"}}
+{{$tu := .TargetUser}}
+{{$now := .Now}}
+{{$deleted := $tu.DeletedAt}}
+{{$linkStatus := linkStatus $tu $now}}
+{{$linkTone := statusTone $linkStatus}}
+<header class="jms-page-head">
+	<div>
+		<h1 class="jms-page__title">{{if $tu.Name}}{{$tu.Name}}{{else}}{{$tu.Email}}{{end}}</h1>
+		<p class="jms-page__desc">{{$tu.Email}} · 用户操作</p>
+	</div>
+	<div class="jms-page__actions">
+		<a class="ui-btn ui-btn--secondary" href="/admin">返回概览</a>
+	</div>
+</header>
+
+{{if .Notice}}<div class="ui-alert ui-alert--warning" role="status"><strong class="ui-alert__title">提示</strong>{{.Notice}}</div>{{end}}
+{{if .Error}}<div class="ui-alert ui-alert--danger" role="alert"><strong class="ui-alert__title">操作失败</strong>{{.Error}}</div>{{end}}
+{{if .Message}}<div class="ui-alert ui-alert--success" role="status">{{.Message}}</div>{{end}}
+
+{{if $deleted}}
+<div class="ui-alert ui-alert--danger" role="alert">
+	<span class="ui-alert__title">已删除</span>
+	该账号已删除，不能登录，直链无效；恢复后旧直链可能重新生效。
+</div>
+{{end}}
+
+{{if .ImpersonationEnabled}}
+<section class="jms-card" aria-labelledby="jms-impersonation-title">
+	<div class="jms-card__body">
+		<div class="jms-card__head">
+			<div>
+				<h2 class="jms-card__title" id="jms-impersonation-title">以用户身份查看</h2>
+				<p class="jms-card__desc">只读、15 分钟、全程审计；不改变目标账号的密码、邮箱、角色或直链。</p>
+			</div>
+		</div>
+		<form class="jms-form-grid" method="post" action="/admin/users/{{$tu.ID}}/impersonate" data-confirm="只读查看 15 分钟并全程审计，确定以该用户身份查看？">
+			<input type="hidden" name="_csrf" value="{{.CSRF}}">
+			<input type="hidden" name="confirm" value="1">
+			<label class="ui-field" for="jms-impersonation-reason">
+				<span class="ui-label">原因（可选）</span>
+				<input class="ui-input" type="text" id="jms-impersonation-reason" name="reason" maxlength="200" placeholder="例如：排查用户反馈">
+				<span class="ui-help">管理员开启必填时，这里必须填写。</span>
+			</label>
+			<div class="jms-form-grid__actions">
+				<button class="ui-btn ui-btn--secondary" type="submit">以用户身份查看</button>
+			</div>
+		</form>
+	</div>
+</section>
+{{end}}
+
+<div class="jms-detail-grid">
+	<section class="jms-card" aria-labelledby="jms-user-actions-title">
+		<div class="jms-card__body">
+			<div class="jms-card__head">
+				<div>
+					<h2 class="jms-card__title" id="jms-user-actions-title">账号操作</h2>
+					<p class="jms-card__desc">{{if $deleted}}恢复账号会回到删除前状态；旧会话不会恢复。{{else}}禁用会立即吊销该用户的全部会话。{{end}}</p>
+				</div>
+			</div>
+
+			{{if $deleted}}
+			<form class="jms-form-grid" method="post" action="/admin/users/{{$tu.ID}}/restore" data-confirm="恢复后账号将回到删除前状态；旧直链可能重新生效，确定继续？">
+				<input type="hidden" name="_csrf" value="{{.CSRF}}">
+				<label class="ui-field" for="jms-user-restore-email">
+					<span class="ui-label">新邮箱（可选）</span>
+					<input class="ui-input" type="email" id="jms-user-restore-email" name="new_email" autocomplete="email" placeholder="留空沿用 {{$tu.Email}}">
+					<span class="ui-help">原邮箱已被其他账号占用时，请填写新邮箱。</span>
+				</label>
+				<div class="jms-form-grid__actions">
+					<button class="ui-btn ui-btn--primary" type="submit">恢复账号</button>
+				</div>
+			</form>
+			<p class="jms-note">恢复为正常账号时，未被管理员封禁且未过期的旧直链可能重新生效；恢复为封禁状态时仍需手动启用。</p>
+			{{else}}
+			<div class="jms-actions-row">
+				{{if eq $tu.Status "invited"}}
+				<form class="jms-row" method="post" action="/admin/users/{{$tu.ID}}/invite">
+					<input type="hidden" name="_csrf" value="{{.CSRF}}">
+					<button class="ui-btn ui-btn--secondary ui-btn--sm" type="submit">重发邀请</button>
+				</form>
+				{{end}}
+				{{if eq $tu.Status "active"}}
+				<form class="jms-row" method="post" action="/admin/users/{{$tu.ID}}/reset">
+					<input type="hidden" name="_csrf" value="{{.CSRF}}">
+					<button class="ui-btn ui-btn--secondary ui-btn--sm" type="submit">发送密码重置</button>
+				</form>
+				{{end}}
+				{{if eq $tu.Status "active"}}
+				<form class="jms-row" method="post" action="/admin/users/{{$tu.ID}}/disable" data-confirm="禁用后该用户所有会话立即失效，账号无法登录，确定继续？">
+					<input type="hidden" name="_csrf" value="{{.CSRF}}">
+					<button class="ui-btn ui-btn--danger ui-btn--sm" type="submit">禁用账号</button>
+				</form>
+				{{else if eq $tu.Status "disabled"}}
+				<form class="jms-row" method="post" action="/admin/users/{{$tu.ID}}/enable" data-confirm="启用后该用户可以重新登录，旧会话不会恢复；直链在未被封禁且未过期时恢复可用，确定继续？">
+					<input type="hidden" name="_csrf" value="{{.CSRF}}">
+					<button class="ui-btn ui-btn--secondary ui-btn--sm" type="submit">启用账号</button>
+				</form>
+				{{end}}
+				<form class="jms-row" method="post" action="/admin/users/{{$tu.ID}}/delete" data-confirm="删除账号会吊销该用户全部会话和邀请；历史审计保留，邮箱可被重新邀请，确定继续？">
+					<input type="hidden" name="_csrf" value="{{.CSRF}}">
+					<button class="ui-btn ui-btn--danger ui-btn--sm" type="submit">删除账号</button>
+				</form>
+			</div>
+			{{if eq $tu.Status "disabled"}}
+			<p class="jms-note">账号已禁用，不能重发邀请或发送密码重置；请先启用账号。</p>
+			{{end}}
+			<p class="jms-note">删除是软删除：历史审计保留，邮箱可以被重新邀请；恢复后旧直链可能重新生效。</p>
+			{{end}}
+		</div>
+	</section>
+
+	<section class="jms-card" aria-labelledby="jms-user-link-summary-title">
+		<div class="jms-card__body">
+			<div class="jms-card__head">
+				<div>
+					<h2 class="jms-card__title" id="jms-user-link-summary-title">直链概览</h2>
+					<p class="jms-card__desc">默认链接承接旧客户端 token；其他链接相互独立。</p>
+				</div>
+				<span class="ui-badge{{if ne $linkTone "neutral"}} ui-badge--{{$linkTone}}{{end}}"><span class="ui-dot"></span>{{$linkStatus}}</span>
+			</div>
+			<dl class="jms-kv">
+				<div><dt>链接数量</dt><dd>{{.LinkCount}} / {{.MaxLinks}}</dd></div>
+				<div><dt>账号直链状态</dt><dd>{{$linkStatus}}</dd></div>
+				<div><dt>最后重置</dt><dd>{{if $tu.LastRotatedAt}}{{formatTime (deref $tu.LastRotatedAt)}}{{else}}—{{end}}</dd></div>
+			</dl>
+		</div>
+	</section>
+</div>
+
+<section class="jms-card" id="quota" aria-labelledby="jms-user-quota-title">
+	<div class="jms-card__body">
+		<div class="jms-card__head">
+			<div>
+				<h2 class="jms-card__title" id="jms-user-quota-title">下载配额</h2>
+				<p class="jms-card__desc">只读展示该用户今日用量；上限由配置文件决定，页面不提供提额或清零。</p>
+			</div>
+			{{if .QuotaEnabled}}<span class="ui-badge ui-badge--info"><span class="ui-dot"></span>{{.QuotaDay}}</span>{{else}}<span class="ui-badge ui-badge--neutral">未启用</span>{{end}}
+		</div>
+		{{if .QuotaEnabled}}
+			{{if .QuotaError}}
+			<p class="jms-note">今日用量读取失败；下载路径仍按配额配置执行。</p>
+			{{else}}
+			<dl class="jms-kv">
+				<div><dt>今日请求</dt><dd>{{.QuotaUsage.User.Requests}}</dd></div>
+				<div><dt>今日字节</dt><dd>{{byteSize .QuotaUsage.User.Bytes}}</dd></div>
+				<div><dt>次数上限</dt><dd>{{if .QuotaLimits.DailyCount}}{{.QuotaLimits.DailyCount}}{{else}}不限{{end}}</dd></div>
+				<div><dt>字节上限</dt><dd>{{if .QuotaLimits.DailyBytes}}{{byteSize .QuotaLimits.DailyBytes}}{{else}}不限{{end}}</dd></div>
+				<div><dt>按链接次数</dt><dd>{{if .QuotaLimits.LinkDailyCount}}{{.QuotaLimits.LinkDailyCount}}{{else}}不限{{end}}</dd></div>
+				<div><dt>按链接字节</dt><dd>{{if .QuotaLimits.LinkDailyBytes}}{{byteSize .QuotaLimits.LinkDailyBytes}}{{else}}不限{{end}}</dd></div>
+			</dl>
+			{{end}}
+			<p class="jms-note">{{if .QuotaExempt}}该用户是管理员且当前豁免配额：不检查、不计入聚合表，但仍写下载审计。{{else}}该用户受配额限制；超限下载返回 429。{{end}}</p>
+		{{else}}
+			<p class="jms-note">四项上限均为 0，下载不计数也不写配额聚合表。</p>
+		{{end}}
+	</div>
+</section>
+
+<section class="jms-card jms-section" aria-labelledby="jms-admin-2fa-title">
+	<div class="jms-card__body">
+		<div class="jms-card__head">
+			<div>
+				<h2 class="jms-card__title" id="jms-admin-2fa-title">双重验证</h2>
+				<p class="jms-card__desc">管理员只能查看状态与启用时间，不能查看密钥或恢复码。</p>
+			</div>
+			{{if .TOTP}}
+			<span class="ui-badge{{if .TOTP.Enabled}} ui-badge--success{{else if .TOTP.Pending}} ui-badge--info{{end}}"><span class="ui-dot"></span>{{if .TOTP.Enabled}}已启用{{else if .TOTP.Pending}}待确认{{else}}未启用{{end}}</span>
+			{{end}}
+		</div>
+		{{if .TOTP}}
+		<dl class="jms-kv">
+			<div><dt>状态</dt><dd>{{if .TOTP.Enabled}}已启用{{else if .TOTP.Pending}}待确认{{else}}未启用{{end}}</dd></div>
+			<div><dt>启用时间</dt><dd>{{if .TOTP.ConfirmedAt}}{{formatTime (deref .TOTP.ConfirmedAt)}}{{else}}—{{end}}</dd></div>
+		</dl>
+		{{if .CanReset2FA}}
+		<form class="jms-form-grid" method="post" action="/admin/users/{{$tu.ID}}/2fa/reset" data-confirm="重置后目标用户只需密码即可登录，全部会话立即失效，确定继续？">
+			<input type="hidden" name="_csrf" value="{{.CSRF}}">
+			<input type="hidden" name="confirm" value="1">
+			<label class="ui-field" for="jms-admin-2fa-password">
+				<span class="ui-label">管理员当前密码</span>
+				<input class="ui-input" type="password" id="jms-admin-2fa-password" name="password" autocomplete="current-password" required>
+				<span class="ui-help">需要再次确认管理员密码；目标用户会收到安全邮件。</span>
+			</label>
+			<div class="jms-form-grid__actions">
+				<button class="ui-btn ui-btn--danger" type="submit">重置双重验证</button>
+			</div>
+		</form>
+		{{else if .TargetIsSelf}}
+		<p class="jms-note">不能通过此页面重置自己的双重验证；设备丢失请使用 <code>jms2c admin disable-2fa --email</code>。</p>
+		{{else if $deleted}}
+		<p class="jms-note">已删除账号不能重置双重验证。</p>
+		{{end}}
+		{{else}}
+		<p class="jms-note">本次进程未接入双重验证服务。</p>
+		{{end}}
+	</div>
+</section>
+
+{{if or .OIDCEnabled .OIDCIdentities}}
+<section class="jms-card jms-section" aria-labelledby="jms-admin-identities-title">
+	<div class="jms-card__body">
+		<div class="jms-card__head">
+			<div>
+				<h2 class="jms-card__title" id="jms-admin-identities-title">身份绑定</h2>
+				<p class="jms-card__desc">只读展示目标用户的单点登录绑定；管理员不能代替用户绑定。</p>
+			</div>
+		</div>
+		{{if .OIDCIdentities}}
+		<div class="jms-table-wrap ui-scrollbar" role="region" aria-label="身份绑定列表" tabindex="0">
+			<table class="jms-table">
+				<thead>
+					<tr>
+						<th scope="col">提供方</th>
+						<th scope="col">绑定邮箱</th>
+						<th scope="col">绑定时间</th>
+						<th scope="col">最后登录</th>
+						<th scope="col">操作</th>
+					</tr>
+				</thead>
+				<tbody>
+				{{range .OIDCIdentities}}
+					<tr>
+						<td><strong>{{.ProviderName}}</strong></td>
+						<td>{{.Email}}</td>
+						<td class="jms-date">{{formatTime .CreatedAt}}</td>
+						<td class="jms-date">{{if .LastLoginAt}}{{formatTime (deref .LastLoginAt)}}{{else}}—{{end}}</td>
+						<td>
+							<form class="jms-row" method="post" action="/admin/users/{{$tu.ID}}/identities/{{.ID}}/unbind" data-confirm="解绑后目标用户不能再使用该方式登录，密码登录不受影响，确定继续？">
+								<input type="hidden" name="_csrf" value="{{$.CSRF}}">
+								<input type="hidden" name="confirm" value="1">
+								<button class="ui-btn ui-btn--danger ui-btn--sm" type="submit">解绑</button>
+							</form>
+						</td>
+					</tr>
+				{{end}}
+				</tbody>
+			</table>
+		</div>
+		{{else}}
+		<p class="jms-note">目标用户尚未绑定任何单点登录方式。</p>
+		{{end}}
+	</div>
+</section>
+{{end}}
+
+<section class="jms-card jms-card--table jms-section" aria-labelledby="jms-user-links-title">
+	<div class="jms-card__body">
+		<div class="jms-card__head">
+			<div>
+				<h2 class="jms-card__title" id="jms-user-links-title">直链管理</h2>
+				<p class="jms-card__desc">重置只影响所选链接；封禁与过期时间只由管理员设置。</p>
+			</div>
+		</div>
+
+		{{if not $deleted}}
+		<form class="jms-form-grid" method="post" action="/admin/users/{{$tu.ID}}/links">
+			<input type="hidden" name="_csrf" value="{{.CSRF}}">
+			<label class="ui-field" for="jms-admin-new-link-name">
+				<span class="ui-label">新链接名称</span>
+				<input class="ui-input" type="text" id="jms-admin-new-link-name" name="name" maxlength="{{.LinkNameMax}}" placeholder="例如：电视" required{{if not .CanCreateLink}} disabled{{end}}>
+				<span class="ui-help">同一账号内名称不能重复；管理员创建同样受每用户上限限制。</span>
+			</label>
+			<div class="jms-form-grid__actions">
+				<button class="ui-btn ui-btn--primary" type="submit"{{if not .CanCreateLink}} disabled{{end}}>新建链接</button>
+			</div>
+		</form>
+		{{if not .CanCreateLink}}<p class="jms-note">已达到链接数量上限，请先禁用不再使用的链接。</p>{{end}}
+		{{end}}
+
+		{{if .LinkCards}}
+		<div class="jms-table-wrap ui-scrollbar" role="region" aria-label="直链列表" tabindex="0">
+			<table class="jms-table jms-table--links">
+				<thead>
+					<tr>
+						<th scope="col">名称</th>
+						<th scope="col">状态</th>
+						<th scope="col">最近使用</th>
+						<th scope="col">成功下载</th>
+						<th scope="col">创建时间</th>
+						<th scope="col">操作</th>
+					</tr>
+				</thead>
+				<tbody>
+				{{range .LinkCards}}
+					<tr>
+						<td>
+							<strong>{{.Name}}</strong>
+							{{if .IsDefault}}<span class="ui-badge ui-badge--info">默认</span>{{end}}
+						</td>
+						<td><span class="ui-badge{{if ne (linkViewTone .Status) "neutral"}} ui-badge--{{linkViewTone .Status}}{{end}}"><span class="ui-dot"></span>{{linkViewStatus .Status}}</span></td>
+						<td class="jms-date">{{if .LastUsedAt}}{{formatTime (deref .LastUsedAt)}}{{else}}—{{end}}</td>
+						<td class="jms-num">{{.SuccessCount}}</td>
+						<td class="jms-date">{{formatTime .CreatedAt}}</td>
+						<td>
+							{{if not $deleted}}
+							<div class="jms-link-actions">
+								<form method="post" action="/admin/users/{{$tu.ID}}/links/{{.ID}}/rotate" data-confirm="重置后该条直链立即失效，其他链接不受影响，确定继续？">
+									<input type="hidden" name="_csrf" value="{{$.CSRF}}">
+									<button class="ui-btn ui-btn--danger ui-btn--sm" type="submit">重置</button>
+								</form>
+								<form method="post" action="/admin/users/{{$tu.ID}}/links/{{.ID}}/toggle" data-confirm="{{if .UserEnabled}}禁用后该条直链立即失效，确定继续？{{else}}启用后该条直链立即恢复可用，确定继续？{{end}}">
+									<input type="hidden" name="_csrf" value="{{$.CSRF}}">
+									<button class="ui-btn ui-btn--secondary ui-btn--sm" type="submit">{{if .UserEnabled}}禁用{{else}}启用{{end}}</button>
+								</form>
+								{{if .AdminBlocked}}
+								<form method="post" action="/admin/users/{{$tu.ID}}/links/{{.ID}}/unblock" data-confirm="解封后该条直链可能立即恢复可用，确定继续？">
+									<input type="hidden" name="_csrf" value="{{$.CSRF}}">
+									<button class="ui-btn ui-btn--secondary ui-btn--sm" type="submit">解封</button>
+								</form>
+								{{else}}
+								<form method="post" action="/admin/users/{{$tu.ID}}/links/{{.ID}}/block" data-confirm="封禁后用户无法自行解除，该条直链立即失效，确定继续？">
+									<input type="hidden" name="_csrf" value="{{$.CSRF}}">
+									<button class="ui-btn ui-btn--secondary ui-btn--sm" type="submit">封禁</button>
+								</form>
+								{{end}}
+							</div>
+							{{else}}
+							<span class="jms-muted">已删除账号不能操作直链</span>
+							{{end}}
+						</td>
+					</tr>
+					<tr>
+						<td colspan="6">
+							{{if .URLs}}
+							<div class="jms-stack">
+								{{range .URLs}}
+								<div class="jms-link-line">
+									<div class="jms-link-box"><code>{{.URL}}</code></div>
+									<div class="jms-link-actions">
+										<button class="ui-btn ui-btn--secondary ui-btn--sm" type="button" data-copy="{{.URL}}" aria-label="复制 {{.Slug}} 直链">
+											<svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#jms-i-copy"></use></svg>
+											<span data-copy-label>复制</span>
+										</button>
+									</div>
+								</div>
+								{{end}}
+							</div>
+							{{end}}
+							<div class="jms-link-meta">
+								<span>最后重置：{{if .LastRotatedAt}}{{formatTime (deref .LastRotatedAt)}}{{else}}—{{end}}</span>
+								<span>有效期：{{if .ExpiresAt}}{{formatTime (deref .ExpiresAt)}}{{else}}永不过期{{end}}</span>
+							</div>
+							{{if not $deleted}}
+							<div class="jms-actions-row">
+								<form class="jms-row" method="post" action="/admin/users/{{$tu.ID}}/links/{{.ID}}/rename">
+									<input type="hidden" name="_csrf" value="{{$.CSRF}}">
+									<label class="ui-field" for="jms-admin-link-name-{{.ID}}">
+										<span class="ui-label">重命名</span>
+										<input class="ui-input" type="text" id="jms-admin-link-name-{{.ID}}" name="name" value="{{.Name}}" maxlength="{{$.LinkNameMax}}" required>
+									</label>
+									<button class="ui-btn ui-btn--secondary ui-btn--sm" type="submit">保存名称</button>
+								</form>
+								<form class="jms-row" method="post" action="/admin/users/{{$tu.ID}}/links/{{.ID}}/expiry" data-confirm="修改或清除过期时间会立即影响该条直链的可用性，确定继续？">
+									<input type="hidden" name="_csrf" value="{{$.CSRF}}">
+									<label class="ui-field" for="jms-admin-link-expiry-{{.ID}}">
+										<span class="ui-label">过期时间</span>
+										<input class="ui-input" type="datetime-local" id="jms-admin-link-expiry-{{.ID}}" name="expires_at" value="{{formatDateTimeLocal .ExpiresAt}}">
+										<span class="ui-help">留空保存表示永不过期。</span>
+									</label>
+									<button class="ui-btn ui-btn--secondary ui-btn--sm" type="submit">保存期限</button>
+									<button class="ui-btn ui-btn--ghost ui-btn--sm" type="submit" name="clear" value="1">永久（清除）</button>
+								</form>
+							</div>
+							{{end}}
+						</td>
+					</tr>
+				{{end}}
+				</tbody>
+			</table>
+		</div>
+		{{else}}
+		<div class="jms-empty">
+			<h3>暂无直链</h3>
+			<p>账号创建时会生成默认链接；如果缺失，请检查迁移。</p>
+		</div>
+		{{end}}
+		<p class="jms-note">默认链接的旧 u 前缀 token 仍可用；重置默认链接会同时废止旧 token。链接不会删除，只能禁用。</p>
+	</div>
+</section>
+
+<details class="jms-more">
+	<summary>更多操作</summary>
+	<div class="jms-more__body">
+		<section class="jms-subsection" aria-labelledby="jms-user-notify-title">
+			<h3 class="jms-section-title" id="jms-user-notify-title">通知设置</h3>
+			<form class="jms-stack" method="post" action="/admin/users/{{$tu.ID}}/notifications">
+				<input type="hidden" name="_csrf" value="{{.CSRF}}">
+				<input type="hidden" name="node_diff_editable" value="{{if .NodeDiffEditable}}1{{else}}0{{end}}">
+				<label class="ui-check"><input type="checkbox" name="notify_updates"{{if $tu.NotifyUpdates}} checked{{end}}> 更新通知</label>
+				<label class="ui-check"><input type="checkbox" name="notify_expiry"{{if $tu.NotifyExpiry}} checked{{end}}> 过期提醒</label>
+				<label class="ui-check"><input type="checkbox" name="notify_node_diff"{{if .NotifyNodeDiff}} checked{{end}}> 节点变化（随更新邮件）</label>
+				<label class="ui-check"><input type="checkbox" name="notify_weekly_digest"{{if .NotifyWeeklyDigest}} checked{{end}}> 每周摘要</label>
+				<p class="jms-note jms-small">节点变化仅在更新通知开启时生效；关闭更新通知不会清除该偏好。关闭每周摘要会取消尚未发送的周报。</p>
+				<div class="jms-row">
+					<button class="ui-btn ui-btn--primary ui-btn--sm" type="submit">保存通知设置</button>
+				</div>
+			</form>
+		</section>
+
+		<section class="jms-subsection" aria-labelledby="jms-user-account-title">
+			<h3 class="jms-section-title" id="jms-user-account-title">邮箱与角色</h3>
+			<form class="jms-form-grid" method="post" action="/admin/users/{{$tu.ID}}/email" data-confirm="修改邮箱会改变该用户的登录账号和通知地址，确定继续？">
+				<input type="hidden" name="_csrf" value="{{.CSRF}}">
+				<label class="ui-field" for="jms-user-email">
+					<span class="ui-label">邮箱</span>
+					<input class="ui-input" type="email" id="jms-user-email" name="email" autocomplete="email" value="{{$tu.Email}}">
+				</label>
+				<div class="jms-form-grid__actions">
+					<button class="ui-btn ui-btn--primary" type="submit">修改邮箱</button>
+				</div>
+			</form>
+			<form class="jms-form-grid" method="post" action="/admin/users/{{$tu.ID}}/role" data-confirm="修改角色会立即改变该用户的权限范围，确定继续？">
+				<input type="hidden" name="_csrf" value="{{.CSRF}}">
+				<label class="ui-field" for="jms-user-role">
+					<span class="ui-label">角色</span>
+					<select class="ui-select" id="jms-user-role" name="role">
+						<option value="user"{{if eq $tu.Role "user"}} selected{{end}}>普通用户</option>
+						<option value="admin"{{if eq $tu.Role "admin"}} selected{{end}}>管理员</option>
+					</select>
+				</label>
+				<div class="jms-form-grid__actions">
+					<button class="ui-btn ui-btn--primary" type="submit">修改角色</button>
+				</div>
+			</form>
+		</section>
+	</div>
+</details>
+{{end}}

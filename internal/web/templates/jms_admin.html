@@ -1,0 +1,255 @@
+{{template "jms_layout" .}}
+{{define "content"}}
+<header class="jms-page-head">
+	<div>
+		<h1 class="jms-page__title">概览</h1>
+		<p class="jms-page__desc">普通用户、订阅状态、节点清单和失败邮件都在这一页。用户上限 {{.UserLimit}} 个（不含管理员）。</p>
+	</div>
+	<button class="ui-btn ui-btn--primary" type="button" data-jms-dialog-open="jms-create-user">
+		<svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#jms-i-plus"></use></svg>
+		新建用户
+	</button>
+</header>
+
+{{if .Error}}<div class="ui-alert ui-alert--danger" role="alert"><strong class="ui-alert__title">操作失败</strong>{{.Error}}</div>{{end}}
+{{if .Message}}<div class="ui-alert ui-alert--success" role="status">{{.Message}}</div>{{end}}
+
+<section class="jms-card jms-card--table" id="users" aria-labelledby="jms-admin-users-title">
+	<div class="jms-card__body">
+		<div class="jms-card__head">
+			<div>
+				<h2 class="jms-card__title" id="jms-admin-users-title">用户列表</h2>
+				<p class="jms-card__desc">只列出普通用户，管理员账号不在此处。操作直接在当前页完成。</p>
+			</div>
+			<span class="ui-badge ui-badge--neutral">{{.UserCount}} / {{.UserLimit}}</span>
+		</div>
+	</div>
+	{{if .Users}}
+	<p class="app-table-hint" id="jms-users-table-hint">表格可左右滚动</p>
+	<div class="jms-table-wrap ui-scrollbar" role="region" aria-label="用户列表" tabindex="0" data-table-scroll-hint="jms-users-table-hint">
+		<table class="jms-table jms-table--users">
+			<thead>
+				<tr>
+					<th scope="col">邮箱</th>
+					<th scope="col">姓名</th>
+					<th scope="col">状态</th>
+					<th scope="col">最后登录</th>
+					<th scope="col">操作</th>
+				</tr>
+			</thead>
+			<tbody>
+			{{range .Users}}
+				{{$u := .User}}
+				<tr>
+					<td class="jms-break">{{$u.Email}}</td>
+					<td>{{if $u.Name}}{{$u.Name}}{{else}}—{{end}}</td>
+					<td><span class="ui-badge{{if ne .StatusTone "neutral"}} ui-badge--{{.StatusTone}}{{end}}" title="{{$u.Status}}"><span class="ui-dot"></span>{{.StatusLabel}}</span></td>
+					<td class="jms-date">{{if $u.LastLoginAt}}{{formatTime (deref $u.LastLoginAt)}}{{else}}—{{end}}</td>
+					<td>
+						<div class="jms-actions-row">
+							<button class="ui-btn ui-btn--secondary ui-btn--sm" type="button" data-jms-dialog-open="jms-user-view-{{$u.ID}}">查看</button>
+							<form method="post" action="/admin/users/{{$u.ID}}/password" data-confirm="将为该用户生成新的随机密码，并吊销其全部会话。确定继续？" data-confirm-title="重置密码？">
+								<input type="hidden" name="_csrf" value="{{$.CSRF}}">
+								<button class="ui-btn ui-btn--secondary ui-btn--sm" type="submit">重置密码</button>
+							</form>
+							<form method="post" action="/admin/users/{{$u.ID}}/link/rotate" data-confirm="旧链接将立即失效，新链接立即生效。确定继续？" data-confirm-title="重置链接？">
+								<input type="hidden" name="_csrf" value="{{$.CSRF}}">
+								<button class="ui-btn ui-btn--secondary ui-btn--sm" type="submit">重置链接</button>
+							</form>
+							{{if eq $u.Status "active"}}
+							<form method="post" action="/admin/users/{{$u.ID}}/disable" data-confirm="封禁后该账号不能登录，所有产物 URL 立即返回 404。确定继续？" data-confirm-title="封禁账号？">
+								<input type="hidden" name="_csrf" value="{{$.CSRF}}">
+								<button class="ui-btn ui-btn--danger ui-btn--sm" type="submit">封禁</button>
+							</form>
+							{{else}}
+							<form method="post" action="/admin/users/{{$u.ID}}/enable" data-confirm="解封后账号恢复为正常，不自动创建会话。确定继续？" data-confirm-title="解封账号？">
+								<input type="hidden" name="_csrf" value="{{$.CSRF}}">
+								<button class="ui-btn ui-btn--secondary ui-btn--sm" type="submit">解封</button>
+							</form>
+							{{end}}
+							<button class="ui-btn ui-btn--ghost ui-btn--sm" type="button" data-jms-dialog-open="jms-user-email-{{$u.ID}}">修改邮箱</button>
+						</div>
+					</td>
+				</tr>
+			{{end}}
+			</tbody>
+		</table>
+	</div>
+	{{else}}
+	<div class="jms-empty">
+		<h3>还没有普通用户</h3>
+		<p>使用“新建用户”创建第一个账号。</p>
+	</div>
+	{{end}}
+</section>
+
+{{template "jms_admin_traffic" .Traffic}}
+
+<section class="jms-card jms-section" id="nodes" aria-labelledby="jms-admin-nodes-title">
+	<div class="jms-card__body">
+		<div class="jms-card__head">
+			<div>
+				<h2 class="jms-card__title" id="jms-admin-nodes-title">节点清单</h2>
+				<p class="jms-card__desc">来自最近一次成功运行；状态只表示上游提供情况与字段完整性，不含端口与凭据。</p>
+			</div>
+			{{with .Nodes}}
+			{{if gt (len .Jobs) 1}}
+			<form class="jms-node-filter" method="get" action="/admin#nodes">
+				<label class="ui-field" for="jms-nodes-job">
+					<span class="ui-label">任务</span>
+					<select class="ui-select" id="jms-nodes-job" name="nodes_job" data-jms-auto-submit>
+						<option value="all"{{if eq .SelectedJob "all"}} selected{{end}}>全部任务</option>
+						{{range .Jobs}}<option value="{{.}}"{{if eq . $.Nodes.SelectedJob}} selected{{end}}>{{.}}</option>{{end}}
+					</select>
+				</label>
+				<button class="ui-btn ui-btn--secondary ui-btn--sm" type="submit">查看</button>
+			</form>
+			{{end}}
+			{{template "jms_node_inventory" .}}
+			{{end}}
+		</div>
+	</div>
+</section>
+
+<section class="jms-card jms-section" id="failed-emails" aria-labelledby="jms-admin-failed-emails-title">
+	<div class="jms-card__body">
+		<div class="jms-card__head">
+			<div>
+				<h2 class="jms-card__title" id="jms-admin-failed-emails-title">失败邮件</h2>
+				<p class="jms-card__desc">发送失败的邮件由管理员决定重发或删除；重发成功后该行消失。</p>
+			</div>
+			{{if .EmailTotal}}<span class="ui-badge ui-badge--danger">{{.EmailTotal}} 封</span>{{else}}<span class="ui-badge ui-badge--success">无</span>{{end}}
+		</div>
+		{{if not .SMTPConfigured}}<div class="ui-alert ui-alert--warning" role="status"><strong class="ui-alert__title">SMTP 未配置</strong>邮件写入 data/mail/，不会产生失败行。</div>{{end}}
+		{{template "jms_failed_emails" .}}
+	</div>
+</section>
+
+{{range .Users}}
+{{$u := .User}}
+<dialog id="jms-user-view-{{$u.ID}}" class="jms-dialog jms-dialog--wide" aria-labelledby="jms-user-view-title-{{$u.ID}}">
+	<div class="jms-dialog__head">
+		<div>
+			<h2 class="jms-dialog__title" id="jms-user-view-title-{{$u.ID}}">{{if $u.Name}}{{$u.Name}}{{else}}{{$u.Email}}{{end}}</h2>
+			<p class="jms-card__desc">只读账号信息</p>
+		</div>
+		<button class="ui-btn ui-btn--ghost ui-btn--icon ui-btn--sm jms-dialog__close" type="button" data-jms-dialog-close aria-label="关闭">
+			<svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#jms-i-close"></use></svg>
+		</button>
+	</div>
+	<div class="jms-dialog__body">
+		<dl class="jms-kv">
+			<div><dt>邮箱</dt><dd class="jms-break">{{$u.Email}}</dd></div>
+			<div><dt>姓名</dt><dd>{{if $u.Name}}{{$u.Name}}{{else}}—{{end}}</dd></div>
+			<div><dt>状态</dt><dd>{{.StatusLabel}}</dd></div>
+			<div><dt>创建时间</dt><dd>{{formatTime $u.CreatedAt}}</dd></div>
+			<div><dt>最后登录</dt><dd>{{if $u.LastLoginAt}}{{formatTime (deref $u.LastLoginAt)}}{{else}}—{{end}}</dd></div>
+		</dl>
+		<h3 class="jms-section-title">当前产物链接</h3>
+		{{if .Links}}
+		<div class="jms-stack">
+			{{range .Links}}
+			<div class="jms-link-line">
+				<div class="jms-link-box"><code>{{.URL}}</code></div>
+				<button class="ui-btn ui-btn--secondary ui-btn--icon ui-btn--sm" type="button" data-copy="{{.URL}}" title="复制链接" aria-label="复制链接">
+					<svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#jms-i-copy"></use></svg>
+				</button>
+			</div>
+			{{end}}
+		</div>
+		{{else}}
+		<p class="jms-muted jms-small">等待一次成功的上游运行生成产物。</p>
+		{{end}}
+	</div>
+	<div class="jms-dialog__foot">
+		<button class="ui-btn ui-btn--secondary" type="button" data-jms-dialog-close>关闭</button>
+	</div>
+</dialog>
+
+<dialog id="jms-user-email-{{$u.ID}}" class="jms-dialog jms-dialog--sm" aria-labelledby="jms-user-email-title-{{$u.ID}}">
+	<form method="post" action="/admin/users/{{$u.ID}}/email">
+		<input type="hidden" name="_csrf" value="{{$.CSRF}}">
+		<div class="jms-dialog__head">
+			<div>
+				<h2 class="jms-dialog__title" id="jms-user-email-title-{{$u.ID}}">修改邮箱</h2>
+				<p class="jms-card__desc">修改后该用户全部会话立即失效。</p>
+			</div>
+			<button class="ui-btn ui-btn--ghost ui-btn--icon ui-btn--sm jms-dialog__close" type="button" data-jms-dialog-close aria-label="关闭">
+				<svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#jms-i-close"></use></svg>
+			</button>
+		</div>
+		<div class="jms-dialog__body">
+			<label class="ui-field" for="jms-user-email-input-{{$u.ID}}">
+				<span class="ui-label">新邮箱</span>
+				<input class="ui-input" type="email" id="jms-user-email-input-{{$u.ID}}" name="email" value="{{$u.Email}}" autocomplete="email" required>
+			</label>
+		</div>
+		<div class="jms-dialog__foot">
+			<button class="ui-btn ui-btn--ghost" type="button" data-jms-dialog-close>取消</button>
+			<button class="ui-btn ui-btn--primary" type="submit">保存邮箱</button>
+		</div>
+	</form>
+</dialog>
+{{end}}
+
+<dialog id="jms-create-user" class="jms-dialog" aria-labelledby="jms-create-user-title">
+	<form method="post" action="/admin/users">
+		<input type="hidden" name="_csrf" value="{{.CSRF}}">
+		<div class="jms-dialog__head">
+			<div>
+				<h2 class="jms-dialog__title" id="jms-create-user-title">新建用户</h2>
+				<p class="jms-card__desc">创建后账号立即可以登录；初始密码不会出现在邮件中。</p>
+			</div>
+			<button class="ui-btn ui-btn--ghost ui-btn--icon ui-btn--sm jms-dialog__close" type="button" data-jms-dialog-close aria-label="关闭">
+				<svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#jms-i-close"></use></svg>
+			</button>
+		</div>
+		<div class="jms-dialog__body">
+			<label class="ui-field" for="jms-new-user-email">
+				<span class="ui-label">邮箱</span>
+				<input class="ui-input" type="email" id="jms-new-user-email" name="email" autocomplete="email" placeholder="name@example.com" required>
+			</label>
+			<label class="ui-field" for="jms-new-user-name">
+				<span class="ui-label">姓名</span>
+				<input class="ui-input" type="text" id="jms-new-user-name" name="name" autocomplete="name" maxlength="80" required>
+			</label>
+			<label class="ui-field" for="jms-new-user-password">
+				<span class="ui-label">初始密码</span>
+				<input class="ui-input" type="password" id="jms-new-user-password" name="password" autocomplete="new-password" minlength="10" maxlength="128" required>
+			</label>
+		</div>
+		<div class="jms-dialog__foot">
+			<button class="ui-btn ui-btn--ghost" type="button" data-jms-dialog-close>取消</button>
+			<button class="ui-btn ui-btn--primary" type="submit">创建用户</button>
+		</div>
+	</form>
+</dialog>
+
+<dialog id="jms-onetime-password" class="jms-dialog jms-dialog--sm" aria-labelledby="jms-onetime-title"{{if .OneTimePassword}} open{{end}}>
+	<div class="jms-dialog__head">
+		<div>
+			<h2 class="jms-dialog__title" id="jms-onetime-title">随机密码</h2>
+			<p class="jms-card__desc">只显示这一次；关闭后无法再次查看。</p>
+		</div>
+		<button class="ui-btn ui-btn--ghost ui-btn--icon ui-btn--sm jms-dialog__close" type="button" data-jms-dialog-close aria-label="关闭">
+			<svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#jms-i-close"></use></svg>
+		</button>
+	</div>
+	<div class="jms-dialog__body">
+		{{if .OneTimePassword}}
+		<p class="jms-muted jms-small">用户：{{.OneTimeEmail}}</p>
+		<div class="jms-link-line">
+			<div class="jms-link-box"><code>{{.OneTimePassword}}</code></div>
+			<button class="ui-btn ui-btn--secondary ui-btn--icon ui-btn--sm" type="button" data-copy="{{.OneTimePassword}}" title="复制密码" aria-label="复制密码">
+				<svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#jms-i-copy"></use></svg>
+			</button>
+		</div>
+		{{else}}
+		<p class="jms-muted">没有可显示的密码。</p>
+		{{end}}
+	</div>
+	<div class="jms-dialog__foot">
+		<button class="ui-btn ui-btn--secondary" type="button" data-jms-dialog-close>关闭</button>
+	</div>
+</dialog>
+{{end}}

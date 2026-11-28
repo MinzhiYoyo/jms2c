@@ -1,0 +1,59 @@
+{{define "jms_failed_emails"}}
+{{if .Emails}}
+<div class="jms-table-wrap ui-scrollbar" role="region" aria-label="失败邮件" tabindex="0">
+	<table class="jms-table jms-table--emails">
+		<thead>
+			<tr>
+				<th scope="col">收件人</th>
+				<th scope="col">模板</th>
+				<th scope="col">状态</th>
+				<th scope="col">失败原因</th>
+				<th scope="col">尝试次数</th>
+				<th scope="col">失败时间</th>
+				<th scope="col">操作</th>
+			</tr>
+		</thead>
+		<tbody>
+		{{range .Emails}}
+			{{$pending := eq .Email.Status "pending"}}
+			<tr>
+				<td class="jms-break">{{.Email.ToEmail}}</td>
+				<td><code class="jms-code">{{.Email.Template}}</code></td>
+				<td>
+					<span class="ui-badge{{if ne .StatusTone "neutral"}} ui-badge--{{.StatusTone}}{{end}}" title="{{.Email.Status}}"><span class="ui-dot"></span>{{.StatusLabel}}</span>
+					{{if .Suppressed}}<span class="ui-badge ui-badge--danger">已抑制</span>{{end}}
+				</td>
+				<td class="jms-break jms-reason">{{if .Email.LastError}}{{.Email.LastError}}{{else}}—{{end}}</td>
+				<td class="jms-num">{{.Email.Attempts}}</td>
+				<td class="jms-date">{{if .FailedAt}}{{formatTime .FailedAt}}{{else}}—{{end}}</td>
+				<td>
+					<div class="jms-actions-row">
+						{{if .Suppressed}}
+						<form method="post" action="/admin/email/{{.Email.ID}}/unsuppress" data-confirm="解除该收件人的硬退信抑制？" data-confirm-title="解除抑制？">
+							<input type="hidden" name="_csrf" value="{{$.CSRF}}">
+							<button class="ui-btn ui-btn--secondary ui-btn--sm" type="submit">解除抑制</button>
+						</form>
+						{{end}}
+						<form method="post" action="/admin/email/{{.Email.ID}}/retry" data-confirm="把这封失败邮件重新交给 worker 发送？" data-confirm-title="重发邮件？">
+							<input type="hidden" name="_csrf" value="{{$.CSRF}}">
+							<button class="ui-btn ui-btn--secondary ui-btn--sm" type="submit"{{if $pending}} disabled{{end}}>重发</button>
+						</form>
+						<form method="post" action="/admin/email/{{.Email.ID}}/delete" data-confirm="删除这条失败记录，不发送邮件。确定继续？" data-confirm-title="删除失败邮件？">
+							<input type="hidden" name="_csrf" value="{{$.CSRF}}">
+							<button class="ui-btn ui-btn--danger ui-btn--sm" type="submit"{{if $pending}} disabled{{end}}>删除</button>
+						</form>
+					</div>
+				</td>
+			</tr>
+		{{end}}
+		</tbody>
+	</table>
+</div>
+{{template "jms_pagination" (dict "Pagination" .EmailPagination)}}
+{{else}}
+<div class="jms-empty">
+	<h3>没有失败邮件</h3>
+	<p>发送成功的邮件不会出现在这里。</p>
+</div>
+{{end}}
+{{end}}

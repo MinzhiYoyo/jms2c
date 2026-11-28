@@ -1,0 +1,25 @@
+{{template "layout" .}}
+{{define "content"}}
+<div class="app-auth app-auth--single">
+	<section class="ui-card app-auth__card app-auth__card--single" aria-labelledby="invite-title">
+		<div class="app-auth__card-head">
+			<h1 id="invite-title">激活账号</h1>
+			<p class="ui-muted">设置登录密码后即可使用 jms2c。</p>
+		</div>
+		{{if .Error}}<div class="ui-alert ui-alert--danger" role="alert">{{.Error}}</div>{{end}}
+		<form class="app-auth__form" method="post" action="/invite">
+			<input type="hidden" name="_csrf" value="{{.CSRF}}">
+			<input type="hidden" name="token" value="{{.Token}}">
+			<label class="ui-field">
+				<span class="ui-label">设置密码</span>
+				<input class="ui-input" type="password" id="password" name="password" autocomplete="new-password" required minlength="10" maxlength="128">
+			</label>
+			<label class="ui-field">
+				<span class="ui-label">确认密码</span>
+				<input class="ui-input" type="password" id="confirm" name="confirm" autocomplete="new-password" required minlength="10" maxlength="128">
+			</label>
+			<button class="ui-btn ui-btn--primary ui-btn--block" type="submit">激活</button>
+		</form>
+	</section>
+</div>
+{{end}}

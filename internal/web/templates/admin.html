@@ -1,0 +1,224 @@
+{{template "layout" .}}
+{{define "content"}}
+<header class="app-page-head">
+	<div>
+		<p class="app-eyebrow">管理 · 概览</p>
+		<h1 class="app-page-title">管理概览</h1>
+		<p class="app-page-desc">统计、用户筛选与创建、最近任务运行和账号审计都在这一个页面。</p>
+	</div>
+	<div class="app-actions">
+		<a class="ui-btn ui-btn--secondary" href="/admin/downloads">下载审计</a>
+		<a class="ui-btn ui-btn--secondary" href="/admin/system#runs">运行任务</a>
+	</div>
+</header>
+
+<div class="app-stats" aria-label="关键指标">
+	<article class="app-stat">
+		<span class="app-stat__label">用户总数</span>
+		<strong class="app-stat__value ui-numeric">{{.Stats.TotalUsers}}</strong>
+		<span class="app-stat__meta">活跃 {{.Stats.ActiveUsers}} · 邀请中 {{.Stats.InvitedUsers}} · 禁用 {{.Stats.DisabledUsers}}</span>
+	</article>
+	<article class="app-stat">
+		<span class="app-stat__label">活跃用户</span>
+		<strong class="app-stat__value ui-numeric">{{.Stats.ActiveUsers}}</strong>
+		<span class="app-stat__meta">账号状态为活跃</span>
+	</article>
+	<article class="app-stat">
+		<span class="app-stat__label">今日下载</span>
+		<strong class="app-stat__value ui-numeric">{{.TodayDownloads}}</strong>
+		<span class="app-stat__meta">按配置时区统计</span>
+	</article>
+	<article class="app-stat">
+		<span class="app-stat__label">近 7 天下载</span>
+		<strong class="app-stat__value ui-numeric">{{.WeekDownloads}}</strong>
+		<span class="app-stat__meta">含今日共 7 天</span>
+	</article>
+	<article class="app-stat">
+		<span class="app-stat__label">累计下载</span>
+		<strong class="app-stat__value ui-numeric">{{.Stats.TotalDownloads}}</strong>
+		<span class="app-stat__meta">全部下载记录</span>
+	</article>
+	<article class="app-stat app-stat--alert">
+		<span class="app-stat__label">失败邮件</span>
+		<strong class="app-stat__value ui-numeric">{{.FailedEmails}}</strong>
+		<span class="app-stat__meta">
+			{{if .FailedEmails}}<span class="ui-badge ui-badge--danger">需要重试</span>{{else}}<span class="ui-badge ui-badge--success">队列正常</span>{{end}}
+		</span>
+	</article>
+</div>
+
+<details class="app-collapse app-section" id="create-user">
+	<summary class="app-collapse__summary">
+		<span class="app-collapse__title">创建用户</span>
+		<span class="app-collapse__meta">创建后发送激活邮件，用户设置密码后账号变为活跃</span>
+	</summary>
+	<div class="app-collapse__body">
+		<form class="app-create-form" method="post" action="/admin/users">
+			<input type="hidden" name="_csrf" value="{{.CSRF}}">
+			<label class="ui-field">
+				<span class="ui-label">邮箱</span>
+				<input class="ui-input" type="email" id="new_user_email" name="email" autocomplete="email" required>
+			</label>
+			<label class="ui-field">
+				<span class="ui-label">姓名</span>
+				<input class="ui-input" type="text" id="new_user_name" name="name" autocomplete="name" required>
+			</label>
+			<label class="ui-field">
+				<span class="ui-label">角色</span>
+				<select class="ui-select" id="new_user_role" name="role">
+					<option value="user">普通用户</option>
+					<option value="admin">管理员</option>
+				</select>
+			</label>
+			<div class="app-create-form__actions">
+				<button class="ui-btn ui-btn--primary" type="submit">创建并发送邀请</button>
+			</div>
+		</form>
+	</div>
+</details>
+
+<section class="ui-card app-toolbar-card" aria-labelledby="user-filters-title">
+	<h2 class="app-toolbar-card__title" id="user-filters-title">用户筛选</h2>
+	<form class="app-filters" method="get" action="/admin">
+		<label class="ui-field app-filters__search">
+			<span class="ui-label">搜索</span>
+			<span class="ui-search">
+				<input class="ui-input" type="search" id="search" name="search" autocomplete="off" placeholder="搜索邮箱或姓名" value="{{.Filter.Search}}">
+			</span>
+		</label>
+		<label class="ui-field">
+			<span class="ui-label">状态</span>
+			<select class="ui-select" id="status" name="status">
+				<option value="">全部状态</option>
+				<option value="active" {{if eq .Filter.Status "active"}}selected{{end}}>活跃</option>
+				<option value="invited" {{if eq .Filter.Status "invited"}}selected{{end}}>邀请中</option>
+				<option value="disabled" {{if eq .Filter.Status "disabled"}}selected{{end}}>已禁用</option>
+			</select>
+		</label>
+		<label class="ui-field">
+			<span class="ui-label">角色</span>
+			<select class="ui-select" id="role" name="role">
+				<option value="">全部角色</option>
+				<option value="admin" {{if eq .Filter.Role "admin"}}selected{{end}}>管理员</option>
+				<option value="user" {{if eq .Filter.Role "user"}}selected{{end}}>普通用户</option>
+			</select>
+		</label>
+		<div class="app-filters__actions">
+			<button class="ui-btn ui-btn--primary" type="submit">筛选</button>
+			<a class="ui-btn ui-btn--ghost" href="/admin">重置</a>
+		</div>
+	</form>
+</section>
+
+<section class="app-panel" aria-labelledby="user-list-title">
+	<div class="app-panel__head">
+		<div>
+			<h2 class="app-panel__title" id="user-list-title">用户列表</h2>
+			<p class="app-panel__desc">共 {{.Total}} 位用户；点击邮箱进入用户操作台。</p>
+		</div>
+	</div>
+	{{if .Users}}
+	<p class="app-table-hint">表格可左右滚动</p>
+	<div class="ui-table-wrap app-table-wrap" role="region" aria-label="用户列表" tabindex="0">
+		<table class="ui-table app-table--users">
+			<thead>
+				<tr><th scope="col" class="app-num">ID</th><th scope="col">用户</th><th scope="col">角色</th><th scope="col">状态</th><th scope="col">直链状态</th><th scope="col">最后登录</th><th scope="col">最后下载 / 总下载</th><th scope="col">操作</th></tr>
+			</thead>
+			<tbody>
+			{{range .Users}}
+				{{$ls := linkStatus .User $.Now}}
+				<tr>
+					<td class="app-num">{{.ID}}</td>
+					<td><a class="app-table-link" href="/admin/users/{{.ID}}">{{.Email}}</a><br><span class="ui-muted ui-small">{{if .Name}}{{.Name}}{{else}}—{{end}}</span></td>
+					<td>{{$tone := statusTone .Role}}<span class="ui-badge{{if ne $tone "neutral"}} ui-badge--{{$tone}}{{end}}" title="{{.Role}}">{{statusLabel .Role}}</span></td>
+					<td>{{$tone := statusTone .Status}}<span class="ui-badge{{if ne $tone "neutral"}} ui-badge--{{$tone}}{{end}}" title="{{.Status}}"><span class="ui-dot"></span>{{statusLabel .Status}}</span></td>
+					<td>{{$tone := statusTone $ls}}<span class="ui-badge{{if ne $tone "neutral"}} ui-badge--{{$tone}}{{end}}" title="{{if eq $ls "正常"}}ok{{else if eq $ls "已关闭"}}off{{else if eq $ls "管理员封禁"}}blocked{{else if eq $ls "已过期"}}expired{{else}}account{{end}}"><span class="ui-dot"></span>{{$ls}}</span></td>
+					<td class="app-date">{{if .LastLoginAt}}{{formatTime (deref .LastLoginAt)}}{{else}}<span class="app-muted">—</span>{{end}}</td>
+					<td class="app-date">{{if .LastDownloadAt}}{{formatTime (deref .LastDownloadAt)}}{{else}}<span class="app-muted">—</span>{{end}}<br><span class="ui-muted ui-small">总下载 {{.DownloadCount}}</span></td>
+					<td><a class="app-table-link" href="/admin/users/{{.ID}}">查看 / 操作</a></td>
+				</tr>
+			{{end}}
+			</tbody>
+		</table>
+	</div>
+	{{else}}
+	<div class="app-empty">
+		<h3>暂无用户</h3>
+		<p>没有找到符合条件的用户。清除筛选条件后再试。</p>
+	</div>
+	{{end}}
+	{{template "pagination" .}}
+</section>
+
+<div class="app-detail-grid app-detail-grid--even">
+	<section class="app-panel" aria-labelledby="recent-runs-title">
+		<div class="app-panel__head">
+			<div>
+				<h2 class="app-panel__title" id="recent-runs-title">最近运行</h2>
+				<p class="app-panel__desc">最近 5 次定时与手动运行。</p>
+			</div>
+			<a class="ui-btn ui-btn--ghost ui-btn--sm" href="/admin/system#runs">查看全部</a>
+		</div>
+		{{if .RecentRuns}}
+		<p class="app-table-hint">表格可左右滚动</p>
+		<div class="ui-table-wrap app-table-wrap" role="region" aria-label="最近运行" tabindex="0">
+			<table class="ui-table app-table--runs">
+				<thead>
+					<tr><th scope="col" class="app-num">ID</th><th scope="col">任务</th><th scope="col">状态</th><th scope="col">时间</th></tr>
+				</thead>
+				<tbody>
+				{{range .RecentRuns}}
+					<tr>
+						<td class="app-num"><a class="app-table-link" href="/admin/system?run={{.ID}}#runs">{{.ID}}</a></td>
+						<td><code class="app-code">{{.JobName}}</code></td>
+						<td>{{$tone := statusTone .Status}}<span class="ui-badge{{if ne $tone "neutral"}} ui-badge--{{$tone}}{{end}}" title="{{.Status}}"><span class="ui-dot"></span>{{statusLabel .Status}}</span></td>
+						<td class="app-date">{{formatTime .CreatedAt}}</td>
+					</tr>
+				{{end}}
+				</tbody>
+			</table>
+		</div>
+		{{else}}
+		<div class="app-empty">
+			<h3>暂无运行记录</h3>
+			<p>任务运行后会显示在这里。</p>
+		</div>
+		{{end}}
+	</section>
+
+	<section class="app-panel" aria-labelledby="recent-audit-title">
+		<div class="app-panel__head">
+			<div>
+				<h2 class="app-panel__title" id="recent-audit-title">最近审计</h2>
+				<p class="app-panel__desc">最近 5 条账号与直链操作。</p>
+			</div>
+			<a class="ui-btn ui-btn--ghost ui-btn--sm" href="/admin/system#audit">查看全部</a>
+		</div>
+		{{if .RecentAudit}}
+		<p class="app-table-hint">表格可左右滚动</p>
+		<div class="ui-table-wrap app-table-wrap" role="region" aria-label="最近审计" tabindex="0">
+			<table class="ui-table app-table--audit">
+				<thead>
+					<tr><th scope="col">时间</th><th scope="col">来源</th><th scope="col">动作</th><th scope="col">目标</th></tr>
+				</thead>
+				<tbody>
+				{{range .RecentAudit}}
+					<tr>
+						<td class="app-date">{{formatTime .CreatedAt}}</td>
+						<td>{{if .ActorID}}{{deref .ActorID}}（{{statusLabel .ActorRole}}）{{else}}system{{end}}</td>
+						<td><code class="app-code">{{.Action}}</code></td>
+						<td>{{.TargetType}}:{{.TargetID}}</td>
+					</tr>
+				{{end}}
+				</tbody>
+			</table>
+		</div>
+		{{else}}
+		<div class="app-empty">
+			<h3>暂无审计记录</h3>
+			<p>登录和账号操作会记录在这里。</p>
+		</div>
+		{{end}}
+	</section>
+</div>
+{{end}}

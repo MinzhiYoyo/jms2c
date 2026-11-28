@@ -1,0 +1,70 @@
+{{template "jms_layout" .}}
+{{define "content"}}
+{{$csrf := .CSRF}}
+<header class="jms-page-head">
+	<div>
+		<h1 class="jms-page__title">概览</h1>
+		<p class="jms-page__desc">一个账号一条订阅链接；泄露后重置即可，全部旧链接会立即失效。</p>
+	</div>
+</header>
+
+{{if .Error}}<div class="ui-alert ui-alert--danger" role="alert"><strong class="ui-alert__title">操作失败</strong>{{.Error}}</div>{{end}}
+{{if .Message}}<div class="ui-alert ui-alert--success" role="status">{{.Message}}</div>{{end}}
+{{template "jms_readonly_note" .}}
+
+<section class="jms-card jms-section" aria-labelledby="jms-account-links-title">
+	<div class="jms-card__body">
+		<div class="jms-card__head">
+			<div>
+				<h2 class="jms-card__title" id="jms-account-links-title">订阅链接</h2>
+				<p class="jms-card__desc">同一账号共用一个 token；每个产物一行，通常只有一个。</p>
+			</div>
+			{{if and .CanReset .DownloadLinks}}
+			<form class="jms-row" method="post" action="/account/link/rotate" data-confirm="重置后该账号的全部旧链接立即失效，客户端需要重新复制新链接，确定继续？" data-confirm-title="重置订阅链接？">
+				<input type="hidden" name="_csrf" value="{{$csrf}}">
+				<button class="ui-btn ui-btn--danger ui-btn--icon" type="submit" aria-label="重置链接" title="重置链接">
+					<svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#jms-i-reset"></use></svg>
+				</button>
+			</form>
+			{{end}}
+		</div>
+
+		{{if .DownloadLinks}}
+		<div class="jms-stack">
+			{{range .DownloadLinks}}
+			<div class="jms-link-line">
+				<div class="jms-link-box">
+					<code>{{.URL}}</code>
+				</div>
+				<div class="jms-link-actions">
+					<button class="ui-btn ui-btn--secondary ui-btn--icon" type="button" data-copy="{{.URL}}" aria-label="复制链接" title="复制链接">
+						<svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#jms-i-copy"></use></svg>
+						<span data-copy-label hidden>复制链接</span>
+					</button>
+				</div>
+			</div>
+			{{end}}
+		</div>
+		{{else}}
+		<div class="jms-empty">
+			<h3>暂无订阅链接</h3>
+			<p>管理员生成订阅产物后，这里会显示完整链接。</p>
+		</div>
+		{{end}}
+	</div>
+</section>
+
+{{template "jms_admin_traffic" .Traffic}}
+
+<section class="jms-card jms-section" id="nodes" aria-labelledby="jms-account-nodes-title">
+	<div class="jms-card__body">
+		<div class="jms-card__head">
+			<div>
+				<h2 class="jms-card__title" id="jms-account-nodes-title">节点清单</h2>
+				<p class="jms-card__desc">来自最近一次成功运行；只读，不含端口与凭据。</p>
+			</div>
+		</div>
+		{{template "jms_node_inventory" .Nodes}}
+	</div>
+</section>
+{{end}}

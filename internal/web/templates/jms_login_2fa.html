@@ -1,0 +1,62 @@
+{{template "jms_layout" .}}
+{{define "content"}}
+<div class="jms-auth">
+	<div class="jms-auth__brand">
+		<a class="jms-brand" href="/login" aria-label="JMS">
+			<span class="jms-wordmark jms-wordmark--lg" aria-hidden="true"></span>
+		</a>
+		<h1 class="jms-auth__title">再验证一次，<br>确认是本人。</h1>
+		<ul class="jms-auth__points">
+			<li>
+				<span class="jms-auth__tick" aria-hidden="true"><svg class="app-icon" viewBox="0 0 24 24"><use href="#jms-i-check"></use></svg></span>
+				<span><strong>密码之后</strong>还需要认证器中的 6 位验证码或一个未使用的恢复码。</span>
+			</li>
+			<li>
+				<span class="jms-auth__tick" aria-hidden="true"><svg class="app-icon" viewBox="0 0 24 24"><use href="#jms-i-check"></use></svg></span>
+				<span><strong>短时有效</strong>本次验证 5 分钟后失效，失败次数过多需要重新输入密码。</span>
+			</li>
+			<li>
+				<span class="jms-auth__tick" aria-hidden="true"><svg class="app-icon" viewBox="0 0 24 24"><use href="#jms-i-check"></use></svg></span>
+				<span><strong>不会泄露验证码</strong>页面和记录都不保存验证码或恢复码。</span>
+			</li>
+		</ul>
+	</div>
+
+	<section class="jms-card jms-auth__card" aria-labelledby="jms-2fa-title">
+		<div>
+			<h2 id="jms-2fa-title">双重验证</h2>
+			<p class="jms-muted jms-small">账号：{{.Email}}</p>
+		</div>
+
+		{{if .Error}}<div class="ui-alert ui-alert--danger" role="alert"><strong class="ui-alert__title">验证失败</strong>{{.Error}}</div>{{end}}
+
+		<div class="jms-row" role="tablist" aria-label="验证方式">
+			<a class="ui-btn ui-btn--sm {{if not .Recovery}}ui-btn--secondary{{else}}ui-btn--ghost{{end}}" href="/login/2fa"{{if not .Recovery}} aria-current="page"{{end}}>6 位验证码</a>
+			<a class="ui-btn ui-btn--sm {{if .Recovery}}ui-btn--secondary{{else}}ui-btn--ghost{{end}}" href="/login/2fa?mode=recovery"{{if .Recovery}} aria-current="page"{{end}}>使用恢复码</a>
+		</div>
+
+		<form class="jms-auth__form" method="post" action="/login/2fa">
+			<input type="hidden" name="_csrf" value="{{.CSRF}}">
+			<input type="hidden" name="mode" value="{{if .Recovery}}recovery{{else}}code{{end}}">
+			<label class="ui-field" for="jms-2fa-code">
+				<span class="ui-label">{{if .Recovery}}恢复码{{else}}6 位验证码{{end}}</span>
+				{{if .Recovery}}
+				<input class="ui-input" type="text" id="jms-2fa-code" name="code" autocomplete="one-time-code" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="19" required autofocus>
+				<span class="ui-help">每个恢复码只能使用一次，输入时不区分大小写与连字符。</span>
+				{{else}}
+				<input class="ui-input" type="text" id="jms-2fa-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required autofocus>
+				<span class="ui-help">请确保设备时间准确；验证码每 30 秒更新一次。</span>
+				{{end}}
+			</label>
+			<button class="ui-btn ui-btn--primary ui-btn--block" type="submit">验证并登录</button>
+		</form>
+
+		<form class="jms-row" method="post" action="/login/2fa/cancel">
+			<input type="hidden" name="_csrf" value="{{.CSRF}}">
+			<button class="ui-btn ui-btn--ghost ui-btn--sm" type="submit">取消并返回登录</button>
+		</form>
+
+		<p class="jms-auth__note">验证码无效或已过期时不会提示具体原因。设备丢失请联系管理员重置，或使用恢复码。</p>
+	</section>
+</div>
+{{end}}

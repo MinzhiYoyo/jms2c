@@ -1,0 +1,87 @@
+
+  .jms-auth {
+    gap: var(--ui-space-4);
+  }
+
+  .jms-auth__title,
+  .jms-auth__points {
+    display: none;
+  }
+
+  .jms-auth__brand .jms-wordmark--lg {
+    width: 6rem;
+    height: 2.5rem;
+  }
+
+  .jms-auth__card {
+    padding: var(--ui-space-4);
+  }
+
+  .jms-wordmark {
+    width: 5.1rem;
+    height: 2.15rem;
+  }
+
+  .jms-wordmark--lg {
+    width: 8.5rem;
+    height: 3.55rem;
+  }
+}
+
+.jms-break {
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.jms-recovery-codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--ui-space-2);
+  margin: var(--ui-space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jms-recovery-codes code {
+  display: block;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface-2);
+  font-family: var(--ui-font-mono);
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.jms-auth__divider {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  color: var(--ui-muted);
+  font-size: var(--ui-text-sm);
+}
+
+.jms-auth__divider::before,
+.jms-auth__divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--ui-border);
+}
+
+@media print {
+  .jms-header,
+  .jms-actions,
+  .jms-filters,
+  .jms-pagination-row,
+  .jms-toast,
+  dialog {
+    display: none !important;
+  }
+
+  .jms-shell,
+  .jms-main {
+    min-height: 0;
+    padding-block: 0;
+  }
+}

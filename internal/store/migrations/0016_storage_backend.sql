@@ -1,0 +1,12 @@
+-- Migration 0016: storage backend metadata checkpoint (v0.9)
+--
+-- This migration intentionally contains no DDL.
+--
+-- Decision: 0015_digest_node_diff.sql already adds
+-- artifact_versions.storage_backend (TEXT NOT NULL DEFAULT 'local') and
+-- ix_versions_backend, together with the node-diff columns. SQLite has no
+-- ADD COLUMN IF NOT EXISTS, so repeating either statement here would fail on a
+-- fresh database.
+--
+-- The file remains as the numbered compatibility checkpoint for deployments
+-- that track v0.9 migrations by name. Do not add duplicate column or index DDL

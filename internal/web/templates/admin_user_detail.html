@@ -1,0 +1,316 @@
+{{template "layout" .}}
+{{define "content"}}
+{{$roleTone := statusTone .TargetUser.Role}}
+{{$statusTone := statusTone .TargetUser.Status}}
+{{$linkStatus := linkStatus .TargetUser $.Now}}
+{{$linkTone := statusTone $linkStatus}}
+{{$linkTitle := "account"}}
+{{if eq $linkStatus "正常"}}{{$linkTitle = "ok"}}{{else if eq $linkStatus "已关闭"}}{{$linkTitle = "off"}}{{else if eq $linkStatus "管理员封禁"}}{{$linkTitle = "blocked"}}{{else if eq $linkStatus "已过期"}}{{$linkTitle = "expired"}}{{end}}
+<header class="app-page-head">
+	<div>
+		<p class="app-eyebrow">用户 #{{.TargetUser.ID}}</p>
+		<h1 class="app-page-title">{{if .TargetUser.Name}}{{.TargetUser.Name}}{{else}}{{.TargetUser.Email}}{{end}}</h1>
+		<p class="app-page-desc">{{.TargetUser.Email}}</p>
+		<div class="app-inline-badges">
+			<span class="ui-badge{{if ne $roleTone "neutral"}} ui-badge--{{$roleTone}}{{end}}" title="{{.TargetUser.Role}}">{{statusLabel .TargetUser.Role}}</span>
+			<span class="ui-badge{{if ne $statusTone "neutral"}} ui-badge--{{$statusTone}}{{end}}" title="{{.TargetUser.Status}}"><span class="ui-dot"></span>{{statusLabel .TargetUser.Status}}</span>
+			<span class="ui-badge{{if ne $linkTone "neutral"}} ui-badge--{{$linkTone}}{{end}}" title="{{$linkTitle}}"><span class="ui-dot"></span>直链{{$linkStatus}}</span>
+		</div>
+	</div>
+	<div class="app-actions">
+		<form method="post" action="/admin/users/{{.TargetUser.ID}}/invite">
+			<input type="hidden" name="_csrf" value="{{.CSRF}}">
+			<button class="ui-btn ui-btn--secondary" type="submit">重发邀请</button>
+		</form>
+		<form method="post" action="/admin/users/{{.TargetUser.ID}}/reset">
+			<input type="hidden" name="_csrf" value="{{.CSRF}}">
+			<button class="ui-btn ui-btn--secondary" type="submit">发送密码重置</button>
+		</form>
+	</div>
+</header>
+
+<div class="app-detail-grid">
+	<section class="ui-card app-info-card" aria-labelledby="account-info-title">
+		<div class="app-card-head">
+			<h2 class="app-panel__title" id="account-info-title">账号信息</h2>
+			<span class="ui-muted ui-small">只读</span>
+		</div>
+		<dl class="app-info-grid">
+			<div><dt>ID</dt><dd class="ui-numeric">{{.TargetUser.ID}}</dd></div>
+			<div><dt>邮箱</dt><dd>{{.TargetUser.Email}}</dd></div>
+			<div><dt>姓名</dt><dd>{{.TargetUser.Name}}</dd></div>
+			<div><dt>角色</dt><dd><span class="ui-badge{{if ne $roleTone "neutral"}} ui-badge--{{$roleTone}}{{end}}" title="{{.TargetUser.Role}}">{{statusLabel .TargetUser.Role}}</span></dd></div>
+			<div><dt>状态</dt><dd><span class="ui-badge{{if ne $statusTone "neutral"}} ui-badge--{{$statusTone}}{{end}}" title="{{.TargetUser.Status}}"><span class="ui-dot"></span>{{statusLabel .TargetUser.Status}}</span></dd></div>
+			<div><dt>直链状态</dt><dd><span class="ui-badge{{if ne $linkTone "neutral"}} ui-badge--{{$linkTone}}{{end}}" title="{{$linkTitle}}"><span class="ui-dot"></span>{{$linkStatus}}</span></dd></div>
+			<div><dt>直链版本</dt><dd class="ui-numeric">v{{.TargetUser.LinkVersion}}</dd></div>
+			<div><dt>用户启用</dt><dd>{{if .TargetUser.UserEnabled}}是{{else}}否{{end}}</dd></div>
+			<div><dt>管理员封禁</dt><dd>{{if .TargetUser.AdminBlocked}}是{{else}}否{{end}}</dd></div>
+			<div><dt>直链有效期</dt><dd class="app-date">{{if .TargetUser.LinkExpiresAt}}{{formatTime (deref .TargetUser.LinkExpiresAt)}}{{else}}永不过期{{end}}</dd></div>
+			<div><dt>最后重置</dt><dd class="app-date">{{if .TargetUser.LastRotatedAt}}{{formatTime (deref .TargetUser.LastRotatedAt)}}{{else}}—{{end}}</dd></div>
+			<div><dt>最后登录</dt><dd class="app-date">{{if .TargetUser.LastLoginAt}}{{formatTime (deref .TargetUser.LastLoginAt)}}{{else}}—{{end}}</dd></div>
+		</dl>
+	</section>
+
+	<section class="ui-card app-link-card" aria-labelledby="link-info-title">
+		<div class="app-card-head">
+			<h2 class="app-panel__title" id="link-info-title">直链</h2>
+			<span class="ui-badge{{if ne $linkTone "neutral"}} ui-badge--{{$linkTone}}{{end}}" title="{{$linkTitle}}"><span class="ui-dot"></span>{{$linkStatus}}</span>
+		</div>
+		<p class="app-card-desc">查看、复制或重置该用户直链；期限、启停和封禁会立即影响所有已导入的客户端。</p>
+		{{if .Links}}
+		{{range .Links}}
+			<div class="app-link-box">
+				<pre class="app-pre" aria-label="{{.Artifact.Slug}} 直链"><code>{{.URL}}</code></pre>
+				<button class="ui-btn ui-btn--secondary ui-btn--sm" type="button" data-copy="{{.URL}}"><span data-copy-label>复制</span></button>
+			</div>
+		{{end}}
+		{{else}}
+		<div class="app-empty">
+			<h3>暂无可用直链</h3>
+			<p>生成产物后会自动创建下载直链。</p>
+		</div>
+		{{end}}
+		<form class="app-inline-form" method="post" action="/admin/users/{{.TargetUser.ID}}/expiry" data-confirm="修改或清除过期时间会立即影响该用户直链的可用性，确定继续？">
+			<input type="hidden" name="_csrf" value="{{.CSRF}}">
+			<label class="ui-field">
+				<span class="ui-label">过期时间</span>
+				<input class="ui-input" type="datetime-local" id="expires_at" name="expires_at" value="{{formatDateTimeLocal .TargetUser.LinkExpiresAt}}">
+				<span class="ui-help">留空保存表示永不过期；时间按站点配置时区显示。</span>
+			</label>
+			<button class="ui-btn ui-btn--primary" type="submit">保存过期时间</button>
+			<button class="ui-btn ui-btn--secondary" type="submit" name="clear" value="1">永久（清除）</button>
+		</form>
+		<form class="app-inline-form app-quick-expiry" method="post" action="/admin/users/{{.TargetUser.ID}}/expiry" data-confirm="设置快捷期限会立即影响该用户直链的可用性，确定继续？">
+			<input type="hidden" name="_csrf" value="{{.CSRF}}">
+			<span class="ui-label">快捷期限</span>
+			<button class="ui-btn ui-btn--secondary ui-btn--sm" type="submit" name="days" value="7">7 天</button>
+			<button class="ui-btn ui-btn--secondary ui-btn--sm" type="submit" name="days" value="30">30 天</button>
+			<button class="ui-btn ui-btn--secondary ui-btn--sm" type="submit" name="days" value="90">90 天</button>
+		</form>
+		<div class="app-actions app-card-actions">
+			<form method="post" action="/admin/users/{{.TargetUser.ID}}/rotate" data-confirm="重置后该用户旧直链立即失效，确定继续？">
+				<input type="hidden" name="_csrf" value="{{.CSRF}}">
+				<button class="ui-btn ui-btn--danger ui-btn--sm" type="submit">重置直链</button>
+			</form>
+			<form method="post" action="/admin/users/{{.TargetUser.ID}}/toggle" data-confirm="{{if .TargetUser.UserEnabled}}禁用后该用户直链立即失效，确定继续？{{else}}启用后该用户直链立即恢复可用，确定继续？{{end}}">
+				<input type="hidden" name="_csrf" value="{{.CSRF}}">
+				<button class="ui-btn ui-btn--secondary ui-btn--sm" type="submit">{{if .TargetUser.UserEnabled}}禁用直链{{else}}启用直链{{end}}</button>
+			</form>
+			<form method="post" action="/admin/users/{{.TargetUser.ID}}/block" data-confirm="封禁后用户无法自行解封，确定继续？">
+				<input type="hidden" name="_csrf" value="{{.CSRF}}">
+				<button class="ui-btn ui-btn--danger ui-btn--sm" type="submit">封禁直链</button>
+			</form>
+			<form method="post" action="/admin/users/{{.TargetUser.ID}}/unblock" data-confirm="解封后用户直链可能立即恢复可用，确定继续？">
+				<input type="hidden" name="_csrf" value="{{.CSRF}}">
+				<button class="ui-btn ui-btn--secondary ui-btn--sm" type="submit">解封直链</button>
+			</form>
+		</div>
+	</section>
+</div>
+
+<section class="ui-card app-settings-card app-section" aria-labelledby="notifications-title">
+	<div class="app-card-head">
+		<h2 class="app-panel__title" id="notifications-title">通知设置</h2>
+	</div>
+	<form method="post" action="/admin/users/{{.TargetUser.ID}}/notifications">
+		<input type="hidden" name="_csrf" value="{{.CSRF}}">
+		<label class="ui-check"><input type="checkbox" name="notify_updates" {{if .TargetUser.NotifyUpdates}}checked{{end}}> 更新通知</label>
+		<label class="ui-check"><input type="checkbox" name="notify_expiry" {{if .TargetUser.NotifyExpiry}}checked{{end}}> 过期提醒</label>
+		<div class="app-actions">
+			<button class="ui-btn ui-btn--primary" type="submit">保存通知设置</button>
+		</div>
+	</form>
+</section>
+
+<section class="app-section" aria-labelledby="user-records-title">
+	<div class="app-section__head">
+		<div>
+			<h2 class="app-section__title" id="user-records-title">更新与活动</h2>
+			<p class="app-section__desc">版本历史、下载记录和账号审计都按需展开；完整记录可跳转到筛选页。</p>
+		</div>
+	</div>
+
+	<details class="app-collapse" id="record-versions">
+		<summary class="app-collapse__summary">
+			<span class="app-collapse__title">更新记录</span>
+			<span class="app-collapse__meta">{{len .VersionRecords}} 个产物 · 版本 ID、时间、大小与 SHA256 前 8 位</span>
+		</summary>
+		<div class="app-collapse__body">
+			{{if .VersionRecords}}
+			{{range .VersionRecords}}
+			<div class="app-record">
+				<h3 class="app-record__title"><code class="app-code">{{.Artifact.Slug}}</code> <span class="ui-muted">{{.Artifact.Filename}}</span></h3>
+				{{if .Versions}}
+				<p class="app-table-hint">表格可左右滚动</p>
+				<div class="ui-table-wrap app-table-wrap ui-scrollbar" role="region" aria-label="{{.Artifact.Slug}} 版本历史" tabindex="0">
+					<table class="ui-table">
+						<thead>
+							<tr><th scope="col">版本 ID</th><th scope="col">时间</th><th scope="col">大小</th><th scope="col">SHA256</th></tr>
+						</thead>
+						<tbody>
+							{{range .Versions}}
+							<tr>
+								<td class="app-num">#{{.ID}} {{if .Current}}<span class="ui-badge ui-badge--success">当前</span>{{end}}</td>
+								<td class="app-date">{{formatTime .CreatedAt}}</td>
+								<td>{{.SizeText}} <span class="ui-muted">（{{.SizeBytes}} 字节）</span></td>
+								<td><code class="app-code">{{.SHA256Prefix}}</code></td>
+							</tr>
+							{{end}}
+						</tbody>
+					</table>
+				</div>
+				{{else}}
+				<p class="ui-muted">该产物暂无版本记录。</p>
+				{{end}}
+			</div>
+			{{end}}
+			{{else}}
+			<div class="app-empty">
+				<p>暂无更新记录。生成产物后会显示版本历史。</p>
+			</div>
+			{{end}}
+		</div>
+	</details>
+
+	<details class="app-collapse" id="record-downloads">
+		<summary class="app-collapse__summary">
+			<span class="app-collapse__title">下载记录</span>
+			<span class="app-collapse__meta">最近 20 条 · 总计 {{.TotalDev}} 次</span>
+		</summary>
+		<div class="app-collapse__body">
+			<div class="app-actions">
+				<a class="ui-btn ui-btn--ghost ui-btn--sm" href="/admin/downloads?user_id={{.TargetUser.ID}}">查看全部下载</a>
+			</div>
+			{{if .Downloads}}
+			<p class="app-table-hint">表格可左右滚动</p>
+			<div class="ui-table-wrap app-table-wrap" role="region" aria-label="最近下载" tabindex="0">
+				<table class="ui-table app-table--detail">
+					<thead>
+						<tr><th scope="col">时间</th><th scope="col">产物 / 版本</th><th scope="col">状态 / 原因</th><th scope="col">设备</th><th scope="col" class="app-num">字节</th></tr>
+					</thead>
+					<tbody>
+					{{range .Downloads}}
+						<tr>
+							<td class="app-date">{{formatTime .CreatedAt}}</td>
+							<td><code class="app-code">{{.ArtifactSlug}}</code>{{if .VersionID}} <span class="ui-muted">v{{deref .VersionID}}</span>{{end}}</td>
+							<td>{{$tone := statusTone .Status}}<span class="ui-badge{{if ne $tone "neutral"}} ui-badge--{{$tone}}{{end}}" title="{{.Status}}">{{statusLabel .Status}}</span> <span class="ui-muted ui-small">{{reasonLabel .Reason}}</span></td>
+							<td>{{.DeviceSummary}}</td>
+							<td class="app-num">{{if .Bytes}}{{deref .Bytes}}{{else}}—{{end}}</td>
+						</tr>
+					{{end}}
+					</tbody>
+				</table>
+			</div>
+			{{else}}
+			<div class="app-empty">
+				<h3>暂无下载记录</h3>
+				<p>用户下载配置后会显示在这里。</p>
+			</div>
+			{{end}}
+		</div>
+	</details>
+
+	<details class="app-collapse" id="record-audit">
+		<summary class="app-collapse__summary">
+			<span class="app-collapse__title">账号审计</span>
+			<span class="app-collapse__meta">最近 20 条 · 总计 {{.TotalAudit}} 条</span>
+		</summary>
+		<div class="app-collapse__body">
+			<div class="app-actions">
+				<a class="ui-btn ui-btn--ghost ui-btn--sm" href="/admin/system?target_type=user&amp;target_id={{.TargetUser.ID}}#audit">查看全部审计</a>
+			</div>
+			{{if .AuditEvents}}
+			<p class="app-table-hint">表格可左右滚动</p>
+			<div class="ui-table-wrap app-table-wrap" role="region" aria-label="审计记录" tabindex="0">
+				<table class="ui-table app-table--audit-detail">
+					<thead>
+						<tr><th scope="col">时间</th><th scope="col">动作</th><th scope="col">来源</th><th scope="col">详情</th></tr>
+					</thead>
+					<tbody>
+					{{range .AuditEvents}}
+						<tr>
+							<td class="app-date">{{formatTime .CreatedAt}}</td>
+							<td><code class="app-code">{{.Action}}</code></td>
+							<td>{{if .ActorID}}{{deref .ActorID}}（{{statusLabel .ActorRole}}）{{else}}system{{end}}</td>
+							<td>{{if .DetailJSON}}<details><summary>查看</summary><pre class="app-pre">{{.DetailJSON}}</pre></details>{{else}}—{{end}}</td>
+						</tr>
+					{{end}}
+					</tbody>
+				</table>
+			</div>
+			{{else}}
+			<div class="app-empty">
+				<h3>暂无审计记录</h3>
+				<p>账号操作会记录在这里。</p>
+			</div>
+			{{end}}
+		</div>
+	</details>
+</section>
+
+<div class="app-detail-grid app-detail-grid--even">
+	<section class="ui-card app-settings-card" aria-labelledby="account-edit-title">
+		<div class="app-card-head">
+			<h2 class="app-panel__title" id="account-edit-title">修改账号</h2>
+		</div>
+		<form class="app-inline-form" method="post" action="/admin/users/{{.TargetUser.ID}}/role" data-confirm="修改角色会立即改变该用户的权限范围，确定继续？">
+			<input type="hidden" name="_csrf" value="{{.CSRF}}">
+			<label class="ui-field">
+				<span class="ui-label">角色</span>
+				<select class="ui-select" id="role_{{.TargetUser.ID}}" name="role">
+					<option value="user" {{if eq .TargetUser.Role "user"}}selected{{end}}>普通用户</option>
+					<option value="admin" {{if eq .TargetUser.Role "admin"}}selected{{end}}>管理员</option>
+				</select>
+				<span class="ui-help">角色修改会立即改变权限范围。</span>
+			</label>
+			<button class="ui-btn ui-btn--primary" type="submit">修改角色</button>
+		</form>
+		<hr class="ui-divider">
+		<form class="app-inline-form" method="post" action="/admin/users/{{.TargetUser.ID}}/email" data-confirm="修改邮箱会改变该用户的登录账号和通知地址，确定继续？">
+			<input type="hidden" name="_csrf" value="{{.CSRF}}">
+			<label class="ui-field">
+				<span class="ui-label">邮箱</span>
+				<input class="ui-input" type="email" id="email_{{.TargetUser.ID}}" name="email" autocomplete="email" value="{{.TargetUser.Email}}">
+				<span class="ui-help">邮箱会作为登录账号和通知地址。</span>
+			</label>
+			<button class="ui-btn ui-btn--primary" type="submit">修改邮箱</button>
+		</form>
+	</section>
+
+	<section class="ui-card app-danger-card" aria-labelledby="danger-title">
+		<div class="app-card-head">
+			<h2 class="app-panel__title" id="danger-title">危险操作</h2>
+			<span class="ui-badge ui-badge--danger">谨慎</span>
+		</div>
+		<div class="app-danger-list">
+			<div class="app-danger-row">
+				<div class="app-danger-row__text">
+					<h3>{{if eq .TargetUser.Status "disabled"}}启用账号{{else}}禁用账号{{end}}</h3>
+					<p>{{if eq .TargetUser.Status "disabled"}}启用后该用户可以重新登录。{{else}}禁用后该用户所有会话立即失效，账号无法登录。{{end}}</p>
+				</div>
+				{{if eq .TargetUser.Status "disabled"}}
+				<form method="post" action="/admin/users/{{.TargetUser.ID}}/enable" data-confirm="启用后该用户可以重新登录，确定继续？">
+					<input type="hidden" name="_csrf" value="{{.CSRF}}">
+					<button class="ui-btn ui-btn--secondary ui-btn--sm" type="submit">启用账号</button>
+				</form>
+				{{else}}
+				<form method="post" action="/admin/users/{{.TargetUser.ID}}/disable" data-confirm="禁用后该用户所有会话立即失效，确定继续？">
+					<input type="hidden" name="_csrf" value="{{.CSRF}}">
+					<button class="ui-btn ui-btn--danger ui-btn--sm" type="submit">禁用账号</button>
+				</form>
+				{{end}}
+			</div>
+			<div class="app-danger-row">
+				<div class="app-danger-row__text">
+					<h3>删除账号</h3>
+					<p>软删除用户并吊销全部会话；直链和邀请立即失效。</p>
+				</div>
+				<form method="post" action="/admin/users/{{.TargetUser.ID}}/delete" data-confirm="删除账号会软删除该用户并吊销会话，确定继续？">
+					<input type="hidden" name="_csrf" value="{{.CSRF}}">
+					<button class="ui-btn ui-btn--danger ui-btn--sm" type="submit">删除账号</button>
+				</form>
+			</div>
+		</div>
+	</section>
+</div>
+{{end}}

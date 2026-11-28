@@ -1,0 +1,62 @@
+{{template "jms_layout" .}}
+{{define "content"}}
+<header class="jms-page-head">
+	<div>
+		<h1 class="jms-page__title">节点命名预览</h1>
+		<p class="jms-page__desc">只读查看当前任务的命名结果；预览不会重新分配序号，也不会改写配置或数据库。</p>
+	</div>
+	<div class="jms-page__actions">
+		<a class="ui-btn ui-btn--secondary" href="/admin/settings">返回设置</a>
+	</div>
+</header>
+
+<section class="jms-card" aria-labelledby="jms-geo-preview-title">
+	<div class="jms-card__body">
+		<div class="jms-card__head">
+			<div>
+				<h2 class="jms-card__title" id="jms-geo-preview-title">命名结果</h2>
+				<p class="jms-card__desc">{{.JobCount}} 个配置任务 · 仅显示 active 命名分配。</p>
+			</div>
+			<span class="ui-badge ui-badge--neutral">只读</span>
+		</div>
+
+		{{if .Rows}}
+		<div class="jms-table-wrap ui-scrollbar" role="region" aria-label="节点命名预览" tabindex="0">
+			<table class="jms-table">
+				<thead>
+					<tr>
+						<th scope="col">任务</th>
+						<th scope="col">原名</th>
+						<th scope="col">显示名</th>
+						<th scope="col">国家</th>
+						<th scope="col" class="jms-num">序号</th>
+						<th scope="col">来源</th>
+						<th scope="col">db_build</th>
+					</tr>
+				</thead>
+				<tbody>
+				{{range .Rows}}
+					<tr>
+						<td class="jms-nowrap"><code class="jms-code">{{.JobName}}</code></td>
+						<td><code class="jms-code">{{.OriginalName}}</code></td>
+						<td><code class="jms-code">{{.DisplayName}}</code></td>
+						<td class="jms-nowrap"><code class="jms-code">{{.CountryCode}}</code></td>
+						<td class="jms-num">{{.Seq}}</td>
+						<td class="jms-nowrap">{{if .Source}}{{.Source}}{{else}}—{{end}}</td>
+						<td class="jms-nowrap jms-date">{{if .DBBuild}}{{formatDate .DBBuild}}{{else}}—{{end}}</td>
+					</tr>
+				{{end}}
+				</tbody>
+			</table>
+		</div>
+		{{else}}
+		<div class="jms-empty">
+			<h2>暂无命名结果</h2>
+			<p>运行任务并启用节点命名后，这里会显示原名与显示名的对照。</p>
+		</div>
+		{{end}}
+	</div>
+</section>
+
+<p class="jms-note jms-attribution">IP 地理数据：<a href="https://db-ip.com" target="_blank" rel="noopener noreferrer">IP Geolocation by DB-IP</a> · 许可：<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p>
+{{end}}

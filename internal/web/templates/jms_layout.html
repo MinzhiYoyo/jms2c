@@ -1,0 +1,154 @@
+{{define "jms_layout"}}<!DOCTYPE html>
+<html lang="zh-CN" data-theme="sakura">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="color-scheme" content="light dark">
+	<title>{{if .Title}}{{.Title}} · {{end}}JMS</title>
+	<script src="/static/theme.js"></script>
+	<link rel="icon" href="/static/jms-favicon.svg" type="image/svg+xml">
+	<link rel="stylesheet" href="/static/tokens.css">
+	<link rel="stylesheet" href="/static/typography.css">
+	<link rel="stylesheet" href="/static/themes/sakura.css">
+	<link rel="stylesheet" href="/static/themes/cyberpunk.css">
+	<link rel="stylesheet" href="/static/themes/geek.css">
+	<link rel="stylesheet" href="/static/themes/anime.css">
+	<link rel="stylesheet" href="/static/base.css">
+	<link rel="stylesheet" href="/static/components.css">
+	<link rel="stylesheet" href="/static/scrollbar.css">
+	<link rel="stylesheet" href="/static/app.css">
+	<link rel="stylesheet" href="/static/jms.css">
+	<script src="/static/jms.js" defer></script>
+</head>
+<body>
+	<svg class="app-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+		<defs>
+			<symbol id="jms-i-palette" viewBox="0 0 24 24">
+				<path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.6-3.2 2 2 0 0 1 1.6-3.2H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3Z"></path>
+				<circle cx="7.5" cy="11" r="1"></circle>
+				<circle cx="10" cy="7.5" r="1"></circle>
+				<circle cx="14.5" cy="7.5" r="1"></circle>
+			</symbol>
+			<symbol id="jms-i-sun" viewBox="0 0 24 24">
+				<circle cx="12" cy="12" r="4"></circle>
+				<path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+			</symbol>
+			<symbol id="jms-i-moon" viewBox="0 0 24 24">
+				<path d="M20 15.2A8.5 8.5 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2Z"></path>
+			</symbol>
+			<symbol id="jms-i-copy" viewBox="0 0 24 24">
+				<rect x="9" y="9" width="11" height="11" rx="2"></rect>
+				<path d="M5 15V5a1 1 0 0 1 1-1h10"></path>
+			</symbol>
+			<symbol id="jms-i-reset" viewBox="0 0 24 24">
+				<path d="M20 11a8 8 0 1 1-2.3-5.7"></path>
+				<path d="M20 4v7h-7"></path>
+			</symbol>
+			<symbol id="jms-i-plus" viewBox="0 0 24 24">
+				<path d="M12 5v14M5 12h14"></path>
+			</symbol>
+			<symbol id="jms-i-close" viewBox="0 0 24 24">
+				<path d="M6 6l12 12M18 6 6 18"></path>
+			</symbol>
+			<symbol id="jms-i-check" viewBox="0 0 24 24">
+				<path d="M5 12l4 4L19 6"></path>
+			</symbol>
+			<symbol id="jms-i-play" viewBox="0 0 24 24">
+				<path d="M8 5l11 7-11 7V5Z"></path>
+			</symbol>
+			<symbol id="jms-i-logout" viewBox="0 0 24 24">
+				<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"></path>
+				<path d="M15 8l4 4-4 4M19 12H9"></path>
+			</symbol>
+		</defs>
+	</svg>
+
+	<a class="ui-skip-link" href="#main">跳到主内容</a>
+
+	{{$auth := or .AuthPage (eq .Page "jms_login.html") (eq .Page "error.html")}}
+	{{if and $auth (not .User)}}
+	<div class="jms-shell jms-shell--auth">
+		<main class="jms-auth-page" id="main" tabindex="-1">
+		{{template "content" .}}
+		</main>
+	</div>
+	{{else}}
+	<div class="jms-shell">
+		<header class="jms-header">
+			<div class="jms-header__inner">
+				<a class="jms-brand" href="{{if .User}}{{if .User.IsAdmin}}/admin{{else}}/account{{end}}{{else}}/login{{end}}" aria-label="JMS 首页">
+					<span class="jms-wordmark" aria-hidden="true"></span>
+				</a>
+
+				{{if .User}}
+				<nav class="jms-nav" aria-label="主导航">
+					{{if .User.IsAdmin}}
+					<a href="/admin"{{if eq .Request.URL.Path "/admin"}} aria-current="page"{{end}}>概览</a>
+					<a href="/admin/audit"{{if eq .Request.URL.Path "/admin/audit"}} aria-current="page"{{end}}>审计</a>
+					<a href="/admin/settings"{{if eq .Request.URL.Path "/admin/settings"}} aria-current="page"{{end}}>设置</a>
+					{{else}}
+					<a href="/account"{{if eq .Request.URL.Path "/account"}} aria-current="page"{{end}}>概览</a>
+					<a href="/account/settings"{{if eq .Request.URL.Path "/account/settings"}} aria-current="page"{{end}}>设置</a>
+					{{end}}
+				</nav>
+				{{end}}
+
+				<div class="jms-actions">
+					<button class="ui-btn ui-btn--ghost ui-btn--icon jms-icon-btn" type="button" data-theme-cycle title="切换主题" aria-label="切换主题">
+						<svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#jms-i-palette"></use></svg>
+					</button>
+					<button class="ui-btn ui-btn--ghost ui-btn--icon jms-icon-btn" type="button" data-mode-cycle title="切换明暗" aria-label="切换明暗">
+						<svg class="app-icon jms-mode-icon jms-mode-icon--sun" viewBox="0 0 24 24" aria-hidden="true"><use href="#jms-i-sun"></use></svg>
+						<svg class="app-icon jms-mode-icon jms-mode-icon--moon" viewBox="0 0 24 24" aria-hidden="true"><use href="#jms-i-moon"></use></svg>
+					</button>
+
+					{{if .User}}
+					<form class="jms-logout" method="post" action="/logout">
+						<input type="hidden" name="_csrf" value="{{.CSRF}}">
+						<button class="ui-btn ui-btn--ghost ui-btn--icon jms-icon-btn" type="submit" title="退出登录" aria-label="退出登录">
+							<svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#jms-i-logout"></use></svg>
+						</button>
+					</form>
+					{{else}}
+					<a class="ui-btn ui-btn--secondary ui-btn--sm" href="/login">登录</a>
+					{{end}}
+				</div>
+			</div>
+		</header>
+
+		<main class="jms-main" id="main" tabindex="-1">
+		{{template "content" .}}
+		</main>
+	</div>
+	{{end}}
+
+	<dialog id="jms-confirm" class="jms-dialog jms-dialog--sm" aria-labelledby="jms-confirm-title" aria-describedby="jms-confirm-message">
+		<div class="jms-dialog__head">
+			<h2 class="jms-dialog__title" id="jms-confirm-title" data-jms-confirm-title>确认操作？</h2>
+			<button class="ui-btn ui-btn--ghost ui-btn--icon ui-btn--sm jms-dialog__close" type="button" data-jms-dialog-close aria-label="关闭">
+				<svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#jms-i-close"></use></svg>
+			</button>
+		</div>
+		<div class="jms-dialog__body">
+			<p class="jms-confirm__message" id="jms-confirm-message" data-jms-confirm-message></p>
+		</div>
+		<div class="jms-dialog__foot">
+			<button class="ui-btn ui-btn--secondary" type="button" data-jms-dialog-close>取消</button>
+			<button class="ui-btn ui-btn--danger" type="button" data-jms-confirm-accept>确认</button>
+		</div>
+	</dialog>
+
+	<div class="jms-toast" role="status" aria-live="polite" data-jms-toast></div>
+</body>
+</html>{{end}}
+
+{{define "jms_pagination"}}{{if .Pagination}}
+<div class="jms-pagination-row">
+	<nav class="ui-pagination" aria-label="分页">
+		{{if .Pagination.PrevURL}}<a class="ui-page" href="{{.Pagination.PrevURL}}">上一页</a>{{else}}<span class="ui-page" aria-disabled="true">上一页</span>{{end}}
+		{{range .Pagination.Items}}{{if .Ellipsis}}<span class="ui-page" aria-disabled="true">…</span>{{else if .Current}}<span class="ui-page" aria-current="page">{{.Number}}</span>{{else}}<a class="ui-page" href="{{.URL}}">{{.Number}}</a>{{end}}{{end}}
+		{{if .Pagination.NextURL}}<a class="ui-page" href="{{.Pagination.NextURL}}">下一页</a>{{else}}<span class="ui-page" aria-disabled="true">下一页</span>{{end}}
+	</nav>
+	<p class="jms-muted jms-small">第 {{.Pagination.Page}} / {{.Pagination.Pages}} 页 · 共 {{.Pagination.Total}} 条</p>
+</div>
+{{end}}{{end}}
