@@ -282,13 +282,15 @@ type SMTPConfig struct {
 }
 
 type MailConfig struct {
-	ProductName              string `yaml:"product_name"`
-	PerUserPerHour           int    `yaml:"per_user_per_hour"`
-	OutboxRetentionDays      int    `yaml:"outbox_retention_days"`
-	AdminNotifyUpdates       bool   `yaml:"admin_notify_updates"`
-	ExpiryReminderHour       int    `yaml:"expiry_reminder_hour"`
-	ExpiryReminderDays       int    `yaml:"expiry_reminder_days"`
-	ExpiryReminderRepeatDays int    `yaml:"expiry_reminder_repeat_days"`
+	ProductName         string `yaml:"product_name"`
+	PerUserPerHour      int    `yaml:"per_user_per_hour"`
+	OutboxRetentionDays int    `yaml:"outbox_retention_days"`
+	// Deprecated: 仅为兼容旧 YAML 保留，避免 KnownFields(true) 拒绝旧配置；
+	// 不再影响更新邮件收件人，收件人只由 users.notify_updates 决定。
+	AdminNotifyUpdates       bool `yaml:"admin_notify_updates"`
+	ExpiryReminderHour       int  `yaml:"expiry_reminder_hour"`
+	ExpiryReminderDays       int  `yaml:"expiry_reminder_days"`
+	ExpiryReminderRepeatDays int  `yaml:"expiry_reminder_repeat_days"`
 
 	NodeDiff NodeDiffConfig `yaml:"node_diff"`
 	Digest   DigestConfig   `yaml:"digest"`
@@ -676,7 +678,6 @@ func Default() Config {
 			ProductName:              "JMS",
 			PerUserPerHour:           20,
 			OutboxRetentionDays:      30,
-			AdminNotifyUpdates:       true,
 			ExpiryReminderHour:       9,
 			ExpiryReminderDays:       7,
 			ExpiryReminderRepeatDays: 30,

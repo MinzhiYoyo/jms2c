@@ -30,6 +30,27 @@ type adminAuditFilterView struct {
 	RequestID string
 }
 
+// auditUserInfo is the current display identity for an audit actor or target.
+type auditUserInfo struct {
+	Name  string
+	Email string
+}
+
+// auditUserLabel renders "姓名（邮箱）" and degrades to the single value that
+// is present.
+func auditUserLabel(name, email string) string {
+	name = strings.TrimSpace(name)
+	email = strings.TrimSpace(email)
+	switch {
+	case name == "":
+		return email
+	case email == "":
+		return name
+	default:
+		return name + "（" + email + "）"
+	}
+}
+
 // handleAdminAuditR3 renders the single R3 audit page.
 func (s *Server) handleAdminAuditR3(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
@@ -55,26 +76,38 @@ func (s *Server) handleAdminAuditR3(w http.ResponseWriter, r *http.Request) {
 		s.deps.Log.Error("list audit logs", slog.Any("error", err))
 	}
 	// Resolve stable IDs to current values for display. The stored numeric IDs
-	// remain the source of truth; actor_email is not trusted because rows written
-	// by background services leave it empty.
-	userLabels := make(map[int64]string, len(users))
+	// remain the source of truth; stored actor_name and actor_email may be stale
+	// or empty.
+	usersByID := make(map[int64]auditUserInfo, len(users))
 	for i := range users {
-		userLabels[users[i].ID] = users[i].Email
+		usersByID[users[i].ID] = auditUserInfo{Name: users[i].Name, Email: users[i].Email}
 	}
 	for i := range rows {
-		rows[i].ActorEmail = ""
 		if rows[i].ActorID != nil {
-			if email, ok := userLabels[*rows[i].ActorID]; ok {
-				rows[i].ActorEmail = email
+			// A stale actor_name/actor_email must not win over the current users
+			// row. A missing user falls back to #ID in the template.
+			rows[i].ActorName = ""
+			rows[i].ActorEmail = ""
+			if user, ok := usersByID[*rows[i].ActorID]; ok {
+				rows[i].ActorName = user.Name
+				rows[i].ActorEmail = user.Email
 			}
-		}
-		if strings.TrimSpace(rows[i].TargetLabel) != "" {
-			continue
+		} else {
+			// Anonymous and system rows keep any stored actor name but never
+			// display the stored email.
+			rows[i].ActorEmail = ""
 		}
 		if rows[i].TargetType == "user" || rows[i].TargetType == "link" {
 			if id, err := strconv.ParseInt(strings.TrimSpace(rows[i].TargetID), 10, 64); err == nil {
-				rows[i].TargetLabel = userLabels[id]
+				if user, ok := usersByID[id]; ok {
+					if label := auditUserLabel(user.Name, user.Email); label != "" {
+						rows[i].TargetLabel = label
+					}
+				}
 			}
+			continue
+		}
+		if strings.TrimSpace(rows[i].TargetLabel) != "" {
 			continue
 		}
 		if rows[i].TargetType == "email" && strings.HasPrefix(rows[i].AuditType, "mail.") {

@@ -1,31 +1,9 @@
 {{template "jms_layout" .}}
 {{define "content"}}
-<div class="jms-auth">
-	<div class="jms-auth__brand">
-		<a class="jms-brand" href="/login" aria-label="JMS">
+<div class="jms-auth jms-auth--solo">
+	<section class="jms-card jms-auth__card" aria-label="登录">
+		<div class="jms-auth__logo" role="img" aria-label="JMS">
 			<span class="jms-wordmark jms-wordmark--lg" aria-hidden="true"></span>
-		</a>
-		<h1 class="jms-auth__title">你的订阅配置，<br>只交付给对的人。</h1>
-		<ul class="jms-auth__points">
-			<li>
-				<span class="jms-auth__tick" aria-hidden="true"><svg class="app-icon" viewBox="0 0 24 24"><use href="#jms-i-check"></use></svg></span>
-				<span><strong>专属直链</strong>每位用户一条独立链接，重置后旧链接立即失效。</span>
-			</li>
-			<li>
-				<span class="jms-auth__tick" aria-hidden="true"><svg class="app-icon" viewBox="0 0 24 24"><use href="#jms-i-check"></use></svg></span>
-				<span><strong>自动更新</strong>配置变化后自动生成新版本，客户端下次拉取即可生效。</span>
-			</li>
-			<li>
-				<span class="jms-auth__tick" aria-hidden="true"><svg class="app-icon" viewBox="0 0 24 24"><use href="#jms-i-check"></use></svg></span>
-				<span><strong>可追溯</strong>登录、下载和账号操作都有审计记录。</span>
-			</li>
-		</ul>
-	</div>
-
-	<section class="jms-card jms-auth__card" aria-labelledby="jms-login-title">
-		<div>
-			<h2 id="jms-login-title">登录</h2>
-			<p class="jms-muted jms-small">使用管理员或用户邮箱登录。</p>
 		</div>
 
 		{{if .Error}}<div class="ui-alert ui-alert--danger" role="alert"><strong class="ui-alert__title">登录失败</strong>{{.Error}}</div>{{end}}
@@ -45,13 +23,9 @@
 			<button class="ui-btn ui-btn--primary ui-btn--block" type="submit">登录</button>
 		</form>
 
-		<div class="jms-auth__row">
+		<div class="jms-auth__row jms-auth__row--center">
 			<button class="ui-btn ui-btn--ghost ui-btn--sm" type="button" data-jms-dialog-open="jms-forgot-dialog">忘记密码</button>
 		</div>
-
-		<footer class="jms-attribution">
-			IP 地理数据：<a href="https://db-ip.com" target="_blank" rel="noopener noreferrer">IP Geolocation by DB-IP</a> · CC BY 4.0
-		</footer>
 	</section>
 </div>
 

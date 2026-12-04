@@ -1711,19 +1711,18 @@ func (s *Server) adminSettingsData(ctx context.Context, message, scheduleError s
 	}
 
 	return map[string]any{
-		"Title":              "设置",
-		"Message":            message,
-		"JobSchedules":       schedules,
-		"OrphanSchedules":    orphans,
-		"ScheduleError":      scheduleError,
-		"ScheduleTimezone":   timezone,
-		"SMTPConfigured":     s.deps.Config.SMTPConfigured(),
-		"FailedEmails":       failedEmails,
-		"FailedEmailList":    failedList,
-		"FailedEmailTotal":   failedTotal,
-		"EmailReturnTo":      "/admin/settings",
-		"NotifyTaskFailure":  true,
-		"NotifyConfigUpdate": s.deps.Config.Mail.AdminNotifyUpdates,
+		"Title":             "设置",
+		"Message":           message,
+		"JobSchedules":      schedules,
+		"OrphanSchedules":   orphans,
+		"ScheduleError":     scheduleError,
+		"ScheduleTimezone":  timezone,
+		"SMTPConfigured":    s.deps.Config.SMTPConfigured(),
+		"FailedEmails":      failedEmails,
+		"FailedEmailList":   failedList,
+		"FailedEmailTotal":  failedTotal,
+		"EmailReturnTo":     "/admin/settings",
+		"NotifyTaskFailure": true,
 		// There is no separate admin digest switch; it follows the configured
 		// expiry reminder window.
 		"NotifyExpiryDigest": s.deps.Config.Mail.ExpiryReminderDays > 0,

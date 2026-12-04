@@ -11,7 +11,7 @@
 - 大小：8,515,063 字节。
 - SHA256：`145CE5DFB812D8DE28547E6289BB5C5F8B3DF2F1DEA21D324D5B575E0431311F`。
 - 许可：Creative Commons Attribution 4.0 International（CC BY 4.0）。
-- 署名：Web 页脚显示 `IP Geolocation by DB-IP`，链接 <https://db-ip.com>；分发二进制或镜像时必须保留本声明。
+- 署名：在 Web 的 Geo 设置与预览页面显示 `IP Geolocation by DB-IP`，链接 <https://db-ip.com>；分发二进制或镜像时必须保留本声明。
 - 修改：应用只读取 MMDB，不修改数据；如分发转换后的数据，必须保留署名并说明修改。
 - 来源：<https://db-ip.com/db/lite.php>
 - 全文：`third-party/DB-IP-CC-BY-4.0.txt`。

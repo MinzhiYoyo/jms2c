@@ -1,4 +1,1542 @@
+/* JMS v0.6 layout.
+ * Builds on tokens.css / components.css / app.css and only reads --ui-*
+ * semantic tokens. No fonts, images or scripts are loaded from third parties.
+ */
 
+/* ---------------------------------------------------------------------------
+ * Shell and header
+ * ------------------------------------------------------------------------ */
+
+.jms-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--ui-bg);
+  color: var(--ui-text);
+}
+
+.jms-header {
+  flex: none;
+  border-bottom: var(--ui-border-width) solid var(--ui-border);
+  background: color-mix(in srgb, var(--ui-surface) 94%, transparent);
+}
+
+.jms-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-3);
+  width: 100%;
+  min-height: 4.25rem;
+  padding-block: .5rem;
+  padding-inline: clamp(1rem, 4vw, 3rem);
+}
+
+.jms-brand {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  color: var(--ui-primary);
+  text-decoration: none;
+}
+
+.jms-brand:hover {
+  color: var(--ui-primary-hover);
+}
+
+.jms-wordmark {
+  display: block;
+  width: 6.75rem;
+  height: 2.8rem;
+  background: currentColor;
+  -webkit-mask: url("/static/jms-logo.svg") no-repeat center / contain;
+  mask: url("/static/jms-logo.svg") no-repeat center / contain;
+}
+
+.jms-wordmark--lg {
+  width: 10.5rem;
+  height: 4.4rem;
+}
+
+.jms-nav {
+  display: flex;
+  align-items: center;
+  gap: .15rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.jms-nav a {
+  padding: .45rem .7rem;
+  border-radius: var(--ui-radius-sm);
+  color: var(--ui-text-muted);
+  font-family: var(--ui-font-ui);
+  font-size: var(--ui-text-sm);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.jms-nav a:hover {
+  background: var(--ui-surface-2);
+  color: var(--ui-text);
+}
+
+.jms-nav a[aria-current="page"] {
+  background: var(--ui-surface-2);
+  color: var(--ui-text);
+  font-weight: 600;
+}
+
+.jms-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem;
+  flex: none;
+  margin-left: auto;
+}
+
+.jms-icon-btn {
+  width: 2.5rem;
+  min-width: 2.5rem;
+  padding: 0;
+}
+
+.jms-mode-icon--moon {
+  display: none;
+}
+
+[data-mode="dark"] .jms-mode-icon--sun {
+  display: none;
+}
+
+[data-mode="dark"] .jms-mode-icon--moon {
+  display: inline-block;
+}
+
+.jms-user {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-inline: .2rem;
+  line-height: 1.25;
+}
+
+.jms-user__name {
+  max-width: 10rem;
+  overflow: hidden;
+  font-family: var(--ui-font-ui);
+  font-size: var(--ui-text-xs);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jms-user__role {
+  color: var(--ui-text-muted);
+  font-size: .6875rem;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+ * Main column and page headings
+ * ------------------------------------------------------------------------ */
+
+.jms-main {
+  flex: 1 0 auto;
+  width: 100%;
+  min-width: 0;
+  padding-block: clamp(1.35rem, 3vw, 2rem) clamp(2.5rem, 6vw, 4rem);
+  padding-inline: clamp(1rem, 4vw, 3rem);
+  overflow-wrap: break-word;
+}
+
+.jms-main > * {
+  min-width: 0;
+}
+
+.jms-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ui-space-4);
+  margin-bottom: var(--ui-space-5);
+}
+
+.jms-page__title {
+  margin: 0;
+  font-size: clamp(1.5rem, 3.2vw, 2rem);
+  line-height: 1.15;
+}
+
+.jms-page__desc {
+  max-width: 64ch;
+  margin: .35rem 0 0;
+  color: var(--ui-text-muted);
+  font-size: var(--ui-text-sm);
+}
+
+.jms-page__actions,
+.jms-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+.jms-section {
+  margin-top: var(--ui-space-5);
+}
+
+.jms-section-title {
+  margin: 0 0 var(--ui-space-2);
+  font-family: var(--ui-font-ui);
+  font-size: var(--ui-text-base);
+  font-weight: 600;
+}
+
+.jms-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+}
+
+.jms-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+.jms-muted { color: var(--ui-text-muted); }
+.jms-small { font-size: var(--ui-text-sm); }
+.jms-tiny { font-size: var(--ui-text-xs); }
+.jms-mono { font-family: var(--ui-font-mono); }
+.jms-nowrap { white-space: nowrap; }
+.jms-break { overflow-wrap: anywhere; }
+
+.jms-link {
+  color: var(--ui-primary);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.jms-link:hover {
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
+/* ---------------------------------------------------------------------------
+ * Cards
+ * ------------------------------------------------------------------------ */
+
+.jms-card {
+  min-width: 0;
+  border: var(--ui-border-width) solid var(--ui-border);
+  border-radius: var(--ui-card-radius);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-card-shadow);
+}
+
+.jms-card + .jms-card {
+  margin-top: var(--ui-space-3);
+}
+
+.jms-card--table {
+  overflow: hidden;
+}
+
+.jms-card--table > .jms-table-wrap {
+  border: 0;
+  border-radius: 0;
+}
+
+.jms-card--table > .jms-card__body {
+  border-top: var(--ui-border-width) solid var(--ui-border);
+}
+
+.jms-card--table > .jms-table-wrap:focus-visible {
+  outline-offset: -2px;
+}
+
+.jms-card__body {
+  min-width: 0;
+  padding: clamp(1rem, 2.5vw, 1.25rem);
+}
+
+.jms-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+}
+
+.jms-card__head > .ui-badge,
+.jms-card__head > .jms-badges {
+  margin-left: auto;
+}
+
+.jms-card__title {
+  margin: 0;
+  font-size: var(--ui-text-lg);
+  line-height: 1.25;
+}
+
+.jms-card__desc {
+  margin: .2rem 0 0;
+  color: var(--ui-text-muted);
+  font-size: var(--ui-text-sm);
+}
+
+.jms-card__body > .jms-card__head + * {
+  margin-top: var(--ui-space-4);
+}
+
+.jms-note {
+  margin: var(--ui-space-4) 0 0;
+  color: var(--ui-text-muted);
+  font-size: var(--ui-text-xs);
+  line-height: 1.6;
+}
+
+.jms-attribution {
+  margin-top: var(--ui-space-6);
+  text-align: center;
+}
+
+.jms-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+/* ---------------------------------------------------------------------------
+ * Tables
+ * ------------------------------------------------------------------------ */
+
+.jms-table-wrap {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  border: var(--ui-border-width) solid var(--ui-border);
+  border-radius: var(--ui-card-radius);
+  background: var(--ui-surface);
+  -webkit-overflow-scrolling: touch;
+}
+
+.app-table-hint + .jms-table-wrap {
+  margin-top: var(--ui-space-4);
+}
+
+.app-table-hint.is-visible + .jms-table-wrap {
+  margin-top: var(--ui-space-2);
+}
+
+.jms-table-wrap:focus-visible {
+  outline: 2px solid var(--ui-ring);
+  outline-offset: 2px;
+}
+
+.jms-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ui-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.jms-table th,
+.jms-table td {
+  padding: .7rem .9rem;
+  border-bottom: var(--ui-border-width) solid var(--ui-border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.jms-table th {
+  background: var(--ui-surface-2);
+  color: color-mix(in srgb, var(--ui-text-muted) 55%, var(--ui-text));
+  font-size: var(--ui-text-xs);
+  font-weight: 600;
+  letter-spacing: .03em;
+  white-space: nowrap;
+}
+
+.jms-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.jms-table tbody tr:hover {
+  background: color-mix(in srgb, var(--ui-primary) 5%, transparent);
+}
+
+.jms-table--users {
+  min-width: 40rem;
+}
+
+.jms-table--audit {
+  min-width: 70rem;
+}
+
+.jms-table--audit th,
+.jms-table--audit td {
+  white-space: nowrap;
+}
+
+.jms-table--audit .jms-audit-time {
+  min-width: 9.25rem;
+}
+
+.jms-table--audit .jms-audit-actor {
+  min-width: 11.5rem;
+  overflow-wrap: anywhere;
+}
+
+.jms-table--audit .jms-audit-action {
+  min-width: 8rem;
+}
+
+.jms-table--audit .jms-audit-target {
+  min-width: 10rem;
+  white-space: normal;
+}
+
+.jms-table--audit .jms-audit-reason {
+  min-width: 4.5rem;
+  white-space: normal;
+}
+
+.jms-table--audit .jms-audit-ip {
+  min-width: 7rem;
+}
+
+.jms-table--audit .jms-audit-request {
+  min-width: 11rem;
+}
+
+.jms-table--audit .jms-audit-details {
+  min-width: 4rem;
+}
+
+.jms-table--audit .jms-audit-details .ui-btn {
+  min-width: 3.5rem;
+  white-space: nowrap;
+}
+
+.jms-table--traffic {
+  min-width: 40rem;
+}
+
+.jms-table--traffic th:first-child,
+.jms-table--traffic td:first-child {
+  min-width: 8rem;
+}
+
+.jms-table--nodes {
+  width: 100%;
+  min-width: 54rem;
+}
+
+.jms-table--emails {
+  min-width: 46rem;
+}
+
+.jms-table-wrap--nodes {
+  width: 100%;
+  max-height: 26rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.jms-table--nodes thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.jms-node-cell,
+.jms-node-proto,
+.jms-node-server {
+  display: flex;
+  flex-direction: column;
+  gap: .1rem;
+  min-width: 0;
+}
+
+.jms-node-cell strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.jms-node-country {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem;
+  min-width: 0;
+}
+
+.jms-node-flag {
+  line-height: 1;
+}
+
+.jms-node-proto {
+  align-items: flex-start;
+}
+
+.jms-node-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ui-space-2);
+  min-width: 0;
+  max-width: 100%;
+  margin-left: auto;
+}
+
+.jms-card__head > .jms-node-filter {
+  margin-left: auto;
+}
+
+.jms-node-filter .ui-field {
+  min-width: 10rem;
+  max-width: 100%;
+}
+
+.jms-failed-emails {
+  margin-top: var(--ui-space-4);
+  padding-top: var(--ui-space-4);
+  border-top: var(--ui-border-width) solid var(--ui-border);
+}
+
+.jms-failed-emails > .jms-card__head + * {
+  margin-top: var(--ui-space-3);
+}
+
+.jms-dialog__links {
+  margin-top: var(--ui-space-3);
+}
+
+.jms-table .jms-date {
+  font-family: var(--ui-font-numeric);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.jms-table .jms-num {
+  font-family: var(--ui-font-numeric);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.jms-code {
+  font-family: var(--ui-font-mono);
+  font-size: .92em;
+  overflow-wrap: anywhere;
+}
+
+.jms-user-cell {
+  display: flex;
+  flex-direction: column;
+  gap: .05rem;
+  min-width: 0;
+}
+
+.jms-user-cell strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.jms-table__empty {
+  padding: 0;
+}
+
+.jms-pagination-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  margin-top: var(--ui-space-4);
+}
+
+.jms-pagination-row p {
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * Filters and forms
+ * ------------------------------------------------------------------------ */
+
+.jms-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ui-space-3);
+}
+
+.jms-filters .ui-field {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+
+.jms-filters__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  flex: 0 0 auto;
+}
+
+.jms-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--ui-space-3);
+  align-items: end;
+}
+
+.jms-form-grid .jms-form-grid__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.jms-advanced {
+  flex: 1 1 100%;
+  padding-top: var(--ui-space-3);
+  border-top: var(--ui-border-width) dashed var(--ui-border);
+}
+
+.jms-advanced summary {
+  color: var(--ui-primary);
+  font-size: var(--ui-text-sm);
+  cursor: pointer;
+}
+
+.jms-advanced__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--ui-space-3);
+  margin-top: var(--ui-space-3);
+}
+
+/* ---------------------------------------------------------------------------
+ * Key/value blocks, status rows and job schedules
+ * ------------------------------------------------------------------------ */
+
+.jms-kv {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: var(--ui-space-3) var(--ui-space-4);
+  margin: 0;
+}
+
+.jms-kv div {
+  min-width: 0;
+}
+
+.jms-kv dt {
+  margin-bottom: .1rem;
+  color: var(--ui-text-muted);
+  font-size: var(--ui-text-xs);
+}
+
+.jms-kv dd {
+  margin: 0;
+  font-family: var(--ui-font-ui);
+  font-size: var(--ui-text-sm);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.jms-status-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.jms-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  padding-block: var(--ui-space-3);
+  border-top: var(--ui-border-width) solid var(--ui-border);
+}
+
+.jms-status-row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.jms-status-row__text {
+  min-width: 0;
+}
+
+.jms-status-row__text strong {
+  display: block;
+  font-family: var(--ui-font-ui);
+  font-size: var(--ui-text-sm);
+  font-weight: 600;
+}
+
+.jms-status-row__text span {
+  color: var(--ui-text-muted);
+  font-size: var(--ui-text-xs);
+}
+
+.jms-job-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--ui-space-4);
+}
+
+.jms-job {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  padding-block: var(--ui-space-4);
+  border-top: var(--ui-border-width) solid var(--ui-border);
+}
+
+.jms-job:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.jms-job:last-child {
+  padding-bottom: 0;
+}
+
+.jms-job__main {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1.2fr) minmax(8rem, 1.2fr) minmax(6rem, 1fr) minmax(6rem, 1fr);
+  gap: var(--ui-space-2) var(--ui-space-4);
+  flex: 1 1 32rem;
+  min-width: 0;
+}
+
+.jms-job__label {
+  margin-bottom: .1rem;
+  color: var(--ui-text-muted);
+  font-size: .6875rem;
+}
+
+.jms-job__value {
+  font-family: var(--ui-font-numeric);
+  font-size: var(--ui-text-sm);
+  overflow-wrap: anywhere;
+}
+
+/* ---------------------------------------------------------------------------
+ * Editable job schedules
+ * ------------------------------------------------------------------------ */
+
+.jms-schedule {
+  padding-block: var(--ui-space-5);
+  border-top: var(--ui-border-width) solid var(--ui-border);
+}
+
+.jms-schedule:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.jms-schedule:last-child {
+  padding-bottom: 0;
+}
+
+.jms-schedule__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ui-space-2) var(--ui-space-4);
+}
+
+.jms-schedule__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .6rem;
+  min-width: 0;
+}
+
+.jms-schedule__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem 1rem;
+  color: var(--ui-text-muted);
+  font-size: var(--ui-text-xs);
+  overflow-wrap: anywhere;
+}
+
+.jms-schedule__facts {
+  margin-top: var(--ui-space-4);
+}
+
+.jms-schedule__form {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--ui-space-3);
+  margin-top: var(--ui-space-4);
+}
+
+.jms-schedule__form > .ui-field {
+  min-width: 0;
+}
+
+.jms-schedule__mode,
+.jms-schedule__timezone,
+.jms-schedule__status {
+  min-width: 0;
+}
+
+.jms-schedule__mode .ui-select,
+.jms-schedule__status .ui-select {
+  width: 100%;
+}
+
+.jms-cron-controls {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: flex-end;
+  gap: var(--ui-space-3);
+}
+
+.jms-cron-controls[hidden],
+.jms-cron-group[hidden] {
+  display: none;
+}
+
+.jms-cron-group {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+
+.jms-inline {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  min-width: 0;
+}
+
+.jms-inline .ui-input {
+  min-width: 0;
+}
+
+.jms-schedule__cron {
+  grid-column: auto;
+  min-width: 0;
+}
+
+.jms-schedule__save {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.jms-schedule__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin-top: var(--ui-space-3);
+}
+
+.jms-schedule__actions form {
+  margin: 0;
+}
+
+.jms-schedule__orphans {
+  margin-top: var(--ui-space-5);
+  padding-top: var(--ui-space-4);
+  border-top: var(--ui-border-width) dashed var(--ui-border);
+}
+
+.jms-schedule__orphans > .jms-muted {
+  margin: .2rem 0 0;
+}
+
+.jms-schedule--orphan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+}
+
+.jms-schedule--orphan:last-child {
+  padding-bottom: 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * Impersonation banner (read-only administrator view)
+ * ------------------------------------------------------------------------ */
+
+.jms-imp-banner {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem 1rem;
+  padding: .6rem clamp(.75rem, 3vw, 1.5rem);
+  border-bottom: var(--ui-border-width) solid color-mix(in srgb, var(--ui-warning) 45%, var(--ui-border));
+  background: color-mix(in srgb, var(--ui-warning) 16%, var(--ui-surface));
+  color: var(--ui-text);
+  font-size: var(--ui-text-sm);
+  text-align: center;
+}
+
+.jms-imp-banner__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.jms-imp-banner__stop {
+  margin: 0;
+  flex: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * Link cards
+ * ------------------------------------------------------------------------ */
+
+.jms-link-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+  min-width: 0;
+  padding: clamp(1rem, 2.5vw, 1.25rem);
+  border: var(--ui-border-width) solid var(--ui-border);
+  border-radius: var(--ui-card-radius);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-card-shadow);
+}
+
+.jms-link-line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+
+.jms-link-box {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: .65rem .8rem;
+  border: var(--ui-border-width) solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface-2);
+  font-family: var(--ui-font-mono);
+  font-size: var(--ui-text-xs);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.jms-link-box code {
+  font: inherit;
+}
+
+.jms-link-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  flex: none;
+}
+
+.jms-link-actions form {
+  margin: 0;
+}
+
+.jms-link-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem 1rem;
+  color: var(--ui-text-muted);
+  font-size: var(--ui-text-xs);
+}
+
+/* ---------------------------------------------------------------------------
+ * User detail, collapsible extras and audit detail
+ * ------------------------------------------------------------------------ */
+
+.jms-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--ui-space-3);
+}
+
+.jms-detail-grid > .jms-card + .jms-card {
+  margin-top: 0;
+}
+
+.jms-more {
+  margin-top: var(--ui-space-3);
+  border: var(--ui-border-width) solid var(--ui-border);
+  border-radius: var(--ui-card-radius);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-card-shadow);
+}
+
+.jms-more > summary {
+  padding: var(--ui-space-4);
+  font-family: var(--ui-font-ui);
+  font-size: var(--ui-text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.jms-more > summary:hover {
+  background: color-mix(in srgb, var(--ui-surface-2) 55%, transparent);
+}
+
+.jms-more__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-5);
+  padding: 0 var(--ui-space-4) var(--ui-space-4);
+}
+
+.jms-subsection {
+  padding-top: var(--ui-space-4);
+  border-top: var(--ui-border-width) solid var(--ui-border);
+}
+
+.jms-subsection:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.jms-audit-detail td {
+  padding: 0;
+  background: var(--ui-surface-2);
+}
+
+.jms-audit-detail details {
+  padding: var(--ui-space-2) var(--ui-space-4) var(--ui-space-3);
+}
+
+.jms-audit-detail summary {
+  color: var(--ui-primary);
+  font-size: var(--ui-text-xs);
+  cursor: pointer;
+}
+
+.jms-audit-meta {
+  margin-top: var(--ui-space-3);
+}
+
+.jms-pre {
+  max-width: 100%;
+  margin: var(--ui-space-2) 0 0;
+  padding: var(--ui-space-3);
+  overflow-x: auto;
+  border: var(--ui-border-width) solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font-family: var(--ui-font-mono);
+  font-size: var(--ui-text-xs);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---------------------------------------------------------------------------
+ * Empty states and toast
+ * ------------------------------------------------------------------------ */
+
+.jms-empty {
+  padding: clamp(1.75rem, 5vw, 3rem) var(--ui-space-4);
+  color: var(--ui-text-muted);
+  text-align: center;
+}
+
+.jms-empty h2,
+.jms-empty h3 {
+  margin: 0 0 .35rem;
+  color: var(--ui-text);
+  font-size: var(--ui-text-lg);
+}
+
+.jms-empty p {
+  max-width: 48ch;
+  margin: 0 auto;
+  font-size: var(--ui-text-sm);
+}
+
+.jms-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  z-index: 80;
+  max-width: calc(100vw - 2rem);
+  padding: .55rem .9rem;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-text);
+  color: var(--ui-bg);
+  font-size: var(--ui-text-xs);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(.75rem);
+  transition: opacity var(--ui-duration) var(--ui-ease), transform var(--ui-duration) var(--ui-ease);
+}
+
+.jms-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.jms-copy-helper {
+  position: fixed;
+  top: 0;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * Dialogs
+ * ------------------------------------------------------------------------ */
+
+.jms-dialog {
+  width: min(36rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: var(--ui-border-width) solid var(--ui-border);
+  border-radius: var(--ui-card-radius);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  box-shadow: var(--ui-modal-shadow);
+}
+
+.jms-dialog--wide {
+  width: min(46rem, calc(100vw - 2rem));
+}
+
+.jms-dialog--sm {
+  width: min(24rem, calc(100vw - 2rem));
+}
+
+.jms-dialog::backdrop {
+  background: var(--ui-overlay);
+  backdrop-filter: blur(2px);
+}
+
+.jms-dialog__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-4) var(--ui-space-5);
+  border-bottom: var(--ui-border-width) solid var(--ui-border);
+}
+
+.jms-dialog__title {
+  margin: 0;
+  font-size: var(--ui-text-lg);
+  line-height: 1.25;
+}
+
+.jms-dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+  padding: var(--ui-space-5);
+}
+
+.jms-dialog__body > * {
+  margin-top: 0;
+}
+
+.jms-dialog__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ui-space-2);
+  padding: 0 var(--ui-space-5) var(--ui-space-5);
+}
+
+.jms-dialog__close {
+  flex: none;
+}
+
+.jms-confirm__message {
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * Authentication
+ * ------------------------------------------------------------------------ */
+
+.jms-auth-page {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-block: clamp(2rem, 5vw, 4rem);
+  padding-inline: clamp(1rem, 4vw, 3rem);
+}
+
+.jms-auth {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 4.5rem);
+  width: 100%;
+  /* The login card keeps a readable measure on very wide screens. */
+  max-width: 80rem;
+  margin-inline: auto;
+}
+
+.jms-auth__brand {
+  min-width: 0;
+}
+
+.jms-auth__title {
+  margin: var(--ui-space-5) 0 var(--ui-space-4);
+  font-size: clamp(1.9rem, 4.8vw, 3rem);
+  line-height: 1.15;
+}
+
+.jms-auth__points {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jms-auth__points li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-3);
+  font-size: var(--ui-text-sm);
+  line-height: 1.6;
+}
+
+.jms-auth__points strong {
+  display: block;
+  font-weight: 700;
+}
+
+.jms-auth__tick {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+  margin-top: .1rem;
+  border: var(--ui-border-width) solid color-mix(in srgb, var(--ui-primary) 32%, transparent);
+  border-radius: var(--ui-radius-full);
+  background: color-mix(in srgb, var(--ui-primary) 10%, transparent);
+  color: var(--ui-primary);
+}
+
+.jms-auth__tick .app-icon {
+  width: .85rem;
+  height: .85rem;
+  stroke-width: 2.4;
+}
+
+.jms-auth__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+  min-width: 0;
+  padding: clamp(1.1rem, 2.5vw, 1.4rem);
+}
+
+.jms-auth__card h2 {
+  margin: 0;
+  font-size: var(--ui-text-xl);
+}
+
+.jms-auth__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+}
+
+.jms-auth__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+}
+
+.jms-auth__row a {
+  font-size: var(--ui-text-sm);
+}
+
+.jms-auth__note {
+  margin: 0;
+  padding-top: var(--ui-space-3);
+  border-top: var(--ui-border-width) solid var(--ui-border);
+  color: var(--ui-text-muted);
+  font-size: var(--ui-text-xs);
+}
+
+.jms-auth--solo {
+  display: flex;
+  justify-content: center;
+  max-width: 26rem;
+}
+
+.jms-auth--solo .jms-auth__card {
+  width: 100%;
+}
+
+.jms-auth__logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--ui-primary);
+}
+
+.jms-auth__logo .jms-wordmark {
+  width: 9rem;
+  height: 3.75rem;
+}
+
+.jms-auth__row--center {
+  justify-content: center;
+}
+
+/* ---------------------------------------------------------------------------
+ * Responsive
+ * ------------------------------------------------------------------------ */
+
+@media (max-width: 900px) {
+  .jms-auth {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .jms-auth-page {
+    min-height: 0;
+    padding-block: var(--ui-space-5);
+  }
+
+  .jms-auth-page--solo {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .jms-auth__brand {
+    max-width: 40rem;
+  }
+
+  .jms-nav {
+    order: 3;
+    flex: 1 0 100%;
+    overflow-x: auto;
+  }
+
+  .jms-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .jms-detail-grid > .jms-card + .jms-card {
+    margin-top: 0;
+  }
+
+  .jms-schedule__form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .jms-header__inner {
+    gap: .4rem .75rem;
+    padding-block: .6rem;
+  }
+
+  .jms-nav {
+    flex-wrap: nowrap;
+  }
+
+  .jms-wordmark {
+    width: 5.75rem;
+    height: 2.4rem;
+  }
+
+  .jms-job__main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .jms-user {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .jms-page-head .jms-page__actions,
+  .jms-page-head > .ui-btn {
+    width: 100%;
+  }
+
+  .jms-page-head .jms-page__actions .ui-btn,
+  .jms-page-head > .ui-btn {
+    flex: 1 1 auto;
+  }
+
+  .jms-filters .ui-field {
+    flex: 1 1 100%;
+  }
+
+  .jms-node-filter,
+  .jms-node-filter .ui-field {
+    width: 100%;
+    min-width: 0;
+    margin-left: 0;
+  }
+
+  .jms-node-filter .ui-btn {
+    width: 100%;
+  }
+
+  .jms-filters__actions {
+    width: 100%;
+  }
+
+  .jms-filters__actions .ui-btn {
+    flex: 1 1 auto;
+  }
+
+  .jms-link-line {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .jms-link-actions {
+    width: auto;
+    align-self: flex-end;
+  }
+
+  .jms-link-actions .ui-btn,
+  .jms-link-actions form {
+    flex: none;
+  }
+
+  .jms-link-actions .ui-btn--icon,
+  .jms-link-actions form .ui-btn--icon {
+    width: 2.5rem;
+    min-width: 2.5rem;
+  }
+
+  .jms-form-grid,
+  .jms-advanced__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .jms-form-grid .jms-form-grid__actions,
+  .jms-form-grid .ui-btn {
+    width: 100%;
+  }
+
+  .jms-form-grid .jms-form-grid__actions .ui-btn {
+    flex: 1 1 auto;
+  }
+
+  .jms-dialog__head,
+  .jms-dialog__body {
+    padding-inline: var(--ui-space-4);
+  }
+
+  .jms-dialog__foot {
+    padding-inline: var(--ui-space-4);
+  }
+
+  .jms-dialog__foot .ui-btn {
+    flex: 1 1 auto;
+  }
+
+  .jms-status-row {
+    align-items: flex-start;
+  }
+
+  .jms-job {
+    align-items: stretch;
+  }
+
+  .jms-job .ui-btn {
+    width: 100%;
+  }
+
+  .jms-schedule__form,
+  .jms-cron-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .jms-schedule__cron {
+    grid-column: auto;
+  }
+
+  .jms-cron-group {
+    flex: 1 1 100%;
+  }
+
+  .jms-schedule__save {
+    justify-content: stretch;
+  }
+
+  .jms-schedule__save .ui-btn {
+    width: 100%;
+  }
+
+  .jms-schedule__actions .ui-btn,
+  .jms-schedule__actions form {
+    flex: 1 1 auto;
+  }
+
+  .jms-schedule__actions form .ui-btn {
+    width: 100%;
+  }
+
+  .jms-schedule--orphan {
+    align-items: stretch;
+  }
+
+  .jms-schedule--orphan form .ui-btn {
+    width: 100%;
+  }
+
+  .jms-pagination-row {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .jms-main {
+    padding-top: var(--ui-space-4);
+  }
+
+  
   .jms-auth {
     gap: var(--ui-space-4);
   }
@@ -15,6 +1553,11 @@
 
   .jms-auth__card {
     padding: var(--ui-space-4);
+  }
+
+  .jms-auth__logo .jms-wordmark {
+    width: 7.5rem;
+    height: 3.125rem;
   }
 
   .jms-wordmark {

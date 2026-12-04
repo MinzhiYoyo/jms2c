@@ -34,7 +34,7 @@ import (
 	"jms2c/internal/web"
 )
 
-var appVersion = "v1.0.0"
+var appVersion = "v1.0.1"
 
 func main() {
 	if err := run(os.Args[1:]); err != nil {

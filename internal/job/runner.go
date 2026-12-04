@@ -276,21 +276,13 @@ func (r *runner) sendUpdateNotifications(ctx context.Context, art *store.Artifac
 	if err != nil {
 		r.logger.Warn("list notify_updates users", "err", err)
 	}
-	admins, err := r.m.st.Users().ListAdmins(ctx)
-	if err != nil {
-		r.logger.Warn("list admins", "err", err)
-	}
 
+	// Recipients are exactly the active users who enabled update
+	// notifications in their own settings. Admins get no implicit opt-in;
+	// the deprecated mail.admin_notify_updates is ignored (SYS-03-02).
 	recipients := make(map[string]*store.User)
 	for i := range users {
 		recipients[users[i].Email] = &users[i]
-	}
-	if r.m.cfg.Mail.AdminNotifyUpdates {
-		for i := range admins {
-			if _, ok := recipients[admins[i].Email]; !ok {
-				recipients[admins[i].Email] = &admins[i]
-			}
-		}
 	}
 
 	now := time.Now().Unix()

@@ -1,4 +1,5 @@
-﻿{{template "jms_layout" .}}
+﻿{{define "jms_audit_actor_label"}}{{if .ActorName}}{{.ActorName}}{{if .ActorEmail}}（{{.ActorEmail}}）{{end}}{{else if .ActorEmail}}{{.ActorEmail}}{{else if eq .ActorRole "system"}}系统{{else if eq .ActorRole "anonymous"}}匿名{{else if .ActorID}}#{{deref .ActorID}}{{else}}匿名{{end}}{{end}}
+{{template "jms_layout" .}}
 {{define "content"}}
 {{$filter := .Filter}}
 <header class="jms-page-head">
@@ -26,7 +27,7 @@
 				<span class="ui-label">用户</span>
 				<select class="ui-select" id="jms-audit-user" name="user">
 					<option value="">全部用户</option>
-					{{range .Users}}<option value="{{.ID}}"{{if eq .ID $filter.UserID}} selected{{end}}>{{.Email}}</option>{{end}}
+					{{range .Users}}<option value="{{.ID}}"{{if eq .ID $filter.UserID}} selected{{end}}>{{if .Name}}{{.Name}}（{{.Email}}）{{else}}{{.Email}}{{end}}</option>{{end}}
 				</select>
 			</label>
 			<label class="ui-field" for="jms-audit-result">
@@ -66,7 +67,7 @@
 			<thead>
 				<tr>
 					<th scope="col" tabindex="0" title="事件发生时间，按服务器时区显示">时间</th>
-					<th scope="col" tabindex="0" title="执行操作的用户邮箱；匿名显示“匿名”，系统任务显示“系统”">操作人</th>
+					<th scope="col" tabindex="0" title="执行操作的用户姓名和邮箱；匿名显示“匿名”，系统任务显示“系统”">操作人</th>
 					<th scope="col" tabindex="0" title="点分动作名；单元格显示中文名称，悬停可看原值">动作</th>
 					<th scope="col" tabindex="0" title="目标类型和稳定 ID，例如用户 ID、产物 slug、任务名或邮件 ID">目标</th>
 					<th scope="col" tabindex="0" title="success 成功、denied 拒绝、failure 失败">结果</th>
@@ -81,7 +82,7 @@
 				{{$tone := auditResultTone .Result}}
 				<tr>
 					<td class="jms-date jms-audit-time">{{formatTime .CreatedAt}}</td>
-					<td class="jms-audit-actor" title="{{.ActorEmail}}">{{if .ActorEmail}}{{.ActorEmail}}{{else if eq .ActorRole "system"}}系统{{else if eq .ActorRole "anonymous"}}匿名{{else if .ActorID}}#{{deref .ActorID}}{{else}}匿名{{end}}</td>
+					<td class="jms-audit-actor jms-break" title="{{.ActorEmail}}">{{template "jms_audit_actor_label" .}}</td>
 					<td class="jms-audit-action" title="{{.AuditType}}">{{auditActionLabel .AuditType}}</td>
 					<td class="jms-audit-target jms-break">{{if .TargetType}}{{auditTargetLabel .TargetType}} <code class="jms-code">{{.TargetID}}</code>{{if .TargetLabel}} <span class="jms-muted">{{.TargetLabel}}</span>{{end}}{{else}}—{{end}}</td>
 					<td><span class="ui-badge{{if ne $tone "neutral"}} ui-badge--{{$tone}}{{end}}">{{auditResultLabel .Result}}</span></td>
@@ -119,7 +120,7 @@
 	<div class="jms-dialog__body">
 		<dl class="jms-kv jms-audit-meta">
 			<div><dt>时间</dt><dd>{{formatTime .CreatedAt}}</dd></div>
-			<div><dt>操作人</dt><dd>{{if .ActorEmail}}{{.ActorEmail}}{{else if eq .ActorRole "system"}}系统{{else if eq .ActorRole "anonymous"}}匿名{{else if .ActorID}}#{{deref .ActorID}}{{else}}匿名{{end}}{{if .ActorRole}} <span class="jms-muted">{{.ActorRole}}</span>{{end}}</dd></div>
+			<div><dt>操作人</dt><dd>{{template "jms_audit_actor_label" .}}{{if .ActorRole}} <span class="jms-muted">{{.ActorRole}}</span>{{end}}</dd></div>
 			<div><dt>动作</dt><dd>{{auditActionLabel .AuditType}} <code class="jms-code">{{.AuditType}}</code></dd></div>
 			<div><dt>目标</dt><dd>{{if .TargetType}}{{auditTargetLabel .TargetType}} <code class="jms-code">{{.TargetID}}</code>{{if .TargetLabel}} <span class="jms-muted">{{.TargetLabel}}</span>{{end}}{{else}}—{{end}}</dd></div>
 			<div><dt>结果</dt><dd>{{auditResultLabel .Result}}{{if .Reason}} · {{auditReasonLabel .Reason}}{{end}}</dd></div>

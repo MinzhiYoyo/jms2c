@@ -68,7 +68,7 @@
 	{{$auth := or .AuthPage (eq .Page "jms_login.html") (eq .Page "error.html")}}
 	{{if and $auth (not .User)}}
 	<div class="jms-shell jms-shell--auth">
-		<main class="jms-auth-page" id="main" tabindex="-1">
+		<main class="jms-auth-page{{if eq .Page "jms_login.html"}} jms-auth-page--solo{{end}}" id="main" tabindex="-1">
 		{{template "content" .}}
 		</main>
 	</div>

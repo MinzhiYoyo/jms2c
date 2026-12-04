@@ -2,7 +2,7 @@
 
 面向单个管理员的 JustMySocks 订阅转换与 Mihomo 配置分发服务。
 
-当前版本：`v1.0.0`。
+当前版本：`v1.0.1`。
 
 ## 为什么
 
@@ -72,13 +72,13 @@ go build -trimpath -o jms2c.exe .
 仓库只提供 Dockerfile，不提供 Docker Compose 部署文件：
 
 ```bash
-docker build -t jms2c:v1.0.0 .
+docker build -t jms2c:v1.0.1 .
 docker run -d --name jms2c \
   -p 8080:8080 \
   -v /path/to/jms2c/data:/app/data \
   --read-only --tmpfs /tmp \
   --cap-drop ALL --security-opt no-new-privileges:true \
-  jms2c:v1.0.0
+  jms2c:v1.0.1
 ```
 
 容器以 UID/GID `10001` 运行；宿主数据目录要允许该用户写入。生产环境建议只监听内网地址，由反向代理提供 HTTPS。
@@ -87,7 +87,7 @@ docker run -d --name jms2c \
 
 ```bash
 go build -trimpath -o jms2c .
-docker build -t jms2c:v1.0.0 .
+docker build -t jms2c:v1.0.1 .
 ```
 
 如果使用 systemd，替换二进制后重启服务；如果使用 Docker，重新构建并重建容器。升级前先备份 `data/` 和 `config.yaml`。
@@ -97,13 +97,13 @@ docker build -t jms2c:v1.0.0 .
 Windows/PowerShell：
 
 ```powershell
-powershell -File scripts/package.ps1 -Version v1.0.0 -OutputDir Release
+powershell -File scripts/package.ps1 -Version v1.0.1 -OutputDir Release
 ```
 
 Linux/macOS：
 
 ```bash
-bash scripts/package.sh v1.0.0 Release
+bash scripts/package.sh v1.0.1 Release
 ```
 
 脚本会交叉编译：
@@ -241,4 +241,4 @@ SMTP 密码只从环境变量或 `password_file` 读取；S3 凭证只从环境�
 
 - 项目许可证：MIT，见 `LICENSE`。
 - 第三方声明与完整许可证文本：`packaging/THIRD-PARTY-NOTICES.md` 和 `packaging/third-party/`。
-- 内置 DB-IP Lite 数据使用 CC BY 4.0；Web 页脚保留 `IP Geolocation by DB-IP` 署名。
+- 内置 DB-IP Lite 数据使用 CC BY 4.0；Web 的 Geo 设置与预览页面及 `packaging/THIRD-PARTY-NOTICES.md` 保留 `IP Geolocation by DB-IP` 署名。
